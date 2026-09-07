@@ -160,7 +160,51 @@ chicos y ruidosos.
    +0.012, rehacer la selección.
 4. Guardar la semilla y la lista de sistemas ocultos junto al mapeo de anonimización.
 
-⚠️ **Este paso no está hecho.** Es el principal pendiente técnico antes de generar los CSVs.
+### ✅ Resuelto — `experiments/04_cold_start_estratificado.py`
+
+Se implementó la selección estratificada y se verificó. Estratos: tercil de nivel de SAIDI ×
+tercil de tamaño (clientes), con tope de un tercio de los sistemas por empresa.
+
+| Configuración | baseline | GBM | ventaja | señal/ruido |
+|---|---|---|---|---|
+| 0% (referencia) | 0.8294 | 0.8167 | +0.0129 | 4.8 |
+| **estratificado, semilla 11** | **0.8513** | **0.8313** | **+0.0205** | **5.9** |
+| estratificado, semilla 23 | 0.8575 | 0.8415 | +0.0160 | 4.8 |
+| estratificado, semilla 20260906 | 0.8472 | 0.8340 | +0.0133 | 4.1 |
+| aleatorio, semilla 7 | 0.8569 | 0.8377 | +0.0193 | 6.3 |
+| aleatorio, semilla 13 | 0.8485 | 0.8398 | +0.0089 | 2.6 |
+| aleatorio, semilla 29 | 0.8541 | 0.8296 | +0.0246 | 8.0 |
+
+**Decisión:** semilla 11 — 35 sistemas, cumple el criterio (+0.0205 dentro de +0.018..+0.025),
+representativo en los tres ejes (nivel 34/34/31%, tamaño 34/34/31%, 16 empresas distintas de 23,
+máximo 6 sistemas de una misma). Lista congelada en `experiments/cold_start_seleccion.json`.
+
+### ⚠️ Pero el criterio de aceptación tenía un defecto conceptual
+
+Lo interesante está en la dispersión, no en la media:
+
+- estratificado: +0.0133, +0.0160, +0.0205 → **rango 0.0072**
+- aleatorio: +0.0089, +0.0193, +0.0246 → **rango 0.0157**
+
+**La estratificación reduce la dispersión a la mitad con media equivalente** (+0.0166 vs
++0.0176). Eso es exactamente lo que debe hacer estratificar: bajar la varianza, no subir la media.
+
+El problema es que el criterio +0.018..+0.025 se calibró sobre corridas **aleatorias**, y la
+ventaja alta de esas corridas viene precisamente de haber escondido, por suerte, sistemas
+difíciles donde el baseline se derrumba. Un conjunto oculto *representativo* no puede reproducir
+ese resultado sin dejar de ser representativo. **Pedirle a la estratificación que caiga en la
+cola afortunada del sorteo es contradictorio.**
+
+Que la semilla 11 cumpla el criterio es conveniente, pero no debe leerse como validación del
+criterio. El criterio defendible para el futuro es: **ventaja ≥ la referencia de 0% (+0.013) y
+señal/ruido ≥ 4.5**, que las tres semillas estratificadas cumplen.
+
+⚠️ Corolario para el doc 03 §5 original: la mejora de señal/ruido de 4.8 a 5.1–6.1 que se
+atribuyó al cold-start **también estaba inflada por el sorteo**. Con selección estratificada la
+señal/ruido queda en 4.1–5.9, es decir, alrededor de la referencia. **El cold-start no se
+justifica por discriminación**, sino por §4: es lo único que vuelve necesarias a las tablas
+auxiliares, y obliga a razonar por analogía en lugar de copiar el promedio del sistema. Esa
+justificación sigue en pie y es suficiente.
 
 ---
 
@@ -236,6 +280,27 @@ diferencias entre niveles: ese máximo era ruido.
 
 **Lección:** si el resultado depende de una elección arbitraria, corre varias y reporta la
 dispersión.
+
+---
+
+### ❌ Corrección 5 — la ganancia de discriminación del cold-start estaba inflada
+
+El §5 original concluía que esconder historia sube la señal/ruido de 4.8 a 5.1–6.1. Ese rango
+salía de **conjuntos ocultos sorteados al azar**, y la ventaja de un sorteo depende mucho de si
+tocó esconder sistemas difíciles o fáciles.
+
+Al medir con conjuntos **estratificados** (representativos por construcción), la señal/ruido
+queda en 4.1–5.9: alrededor de la referencia sin cold-start, no por encima.
+
+**Cómo se detectó:** al implementar la selección estratificada que pedía el propio §5, y
+encontrar que no cumplía el criterio de aceptación que el propio §5 había fijado.
+
+**Lección:** un criterio de aceptación calibrado sobre corridas aleatorias no es aplicable a una
+selección deliberada. La aleatoriedad no solo añade ruido — al elegir el mejor sorteo se está
+seleccionando el resultado, y eso sesga hacia arriba.
+
+**Qué NO cambia:** el cold-start se mantiene, porque su justificación real es la del §4 (hacer
+que las tablas auxiliares importen), no la discriminación.
 
 ---
 

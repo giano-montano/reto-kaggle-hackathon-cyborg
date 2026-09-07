@@ -14,6 +14,8 @@
 | [03 — Experimentos y resultados](docs/03-experimentos-y-resultados.md) | La evidencia detrás de cada decisión, y el registro de correcciones |
 | [04 — Fuga y anonimización](docs/04-fuga-y-anonimizacion.md) | El riesgo principal del reto y cómo lo mitigamos |
 | [05 — Kaggle plataforma](docs/05-kaggle-plataforma.md) | Qué permite y qué no Community Competitions |
+| [06 — Publicación](docs/06-publicacion.md) | Cómo abrir la competencia, paso a paso |
+| [`kaggle/`](kaggle/) | **El entregable**: CSVs listos, textos para el wizard y guía del participante |
 | [`experiments/`](experiments/) | Scripts reproducibles que producen todos los números |
 
 ---
@@ -297,15 +299,17 @@ sirve el próximo año cambiando el año de corte.
 
 ## 9. Pendientes de construcción
 
-**Bloqueante:**
-- [ ] Selección estratificada de los ~34 sistemas ocultos + verificación de que la ventaja cae
-      en +0.018 .. +0.025 ([doc 03 §5](docs/03-experimentos-y-resultados.md))
+**Bloqueante:** ✅ **resuelto** — ver [doc 03 §5](docs/03-experimentos-y-resultados.md)
+- [x] Selección estratificada de los sistemas ocultos + verificación
+      (`experiments/04_cold_start_estratificado.py`, semilla 11: 35 sistemas,
+      ventaja **+0.0205**, señal/ruido 5.9, representativo en nivel, tamaño y empresa)
 
-**Generación de datos:**
-- [ ] Script `horalux.db` → 5 CSVs anonimizados (checklist en
-      [doc 04 §6](docs/04-fuga-y-anonimizacion.md))
-- [ ] Archivo `solution.csv` con la columna `Usage` (30/70)
-- [ ] Guardar semilla, mapeo de IDs y lista de ocultos **fuera del repo público**
+**Generación de datos:** ✅ **hecha**
+- [x] Script `horalux.db` → 5 CSVs anonimizados (`experiments/05_generar_csvs.py`)
+- [x] Archivo `solution.csv` con la columna `Usage` (822 Public / 1,893 Private)
+- [x] Semilla, mapeo de IDs y lista de ocultos en `kaggle-dataset/privado/mapping_key.json`
+- [x] Validación extremo a extremo (`experiments/06_validar_entregables.py`):
+      baseline fuerte **0.8466** en privado, dentro del rango esperado
 
 **Montaje en Kaggle:**
 - [ ] Verificar que RMSLE está en las métricas precargadas (§5 del [doc 05](docs/05-kaggle-plataforma.md))

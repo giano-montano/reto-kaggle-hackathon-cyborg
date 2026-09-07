@@ -10,6 +10,7 @@ Punto de entrada para quien se suma al proyecto. Si vienes llegando, **lee en es
 | 03 | [`03-experimentos-y-resultados.md`](03-experimentos-y-resultados.md) | Cómo sabemos que el reto funciona | dudas de alguna decisión de diseño |
 | 04 | [`04-fuga-y-anonimizacion.md`](04-fuga-y-anonimizacion.md) | Por qué anonimizamos y cómo exactamente | vas a generar los CSVs finales |
 | 05 | [`05-kaggle-plataforma.md`](05-kaggle-plataforma.md) | Qué permite y qué no Kaggle Community Competitions | vas a montar la competencia |
+| 06 | [`06-publicacion.md`](06-publicacion.md) | Cómo abrir la competencia, paso a paso | vas a publicar |
 
 Los scripts que producen los números del doc 03 están en [`../experiments/`](../experiments/) y son
 reproducibles.
@@ -27,12 +28,18 @@ reproducibles.
 | Split temporal | ✅ decidido (train ≤2023, test 2024) |
 | Tablas a entregar | ✅ decidido (interrupciones + subestaciones + consumo) |
 | Verificación de que el reto discrimina | ✅ medida por bootstrap |
-| Calibración del cold-start | ⚠️ ver doc 03 §5 — pendiente de fijar el % final |
-| Estrategia anti-fuga | ✅ decidida, ⏳ sin implementar |
+| Calibración del cold-start | ✅ resuelta — selección estratificada fijada (doc 03 §5) |
+| Estrategia anti-fuga | ✅ decidida e implementada (doc 04 §4) |
 | Restricciones de Kaggle | ✅ confirmadas por el organizador |
-| Script de generación de CSVs | ❌ no existe |
-| Descripción y reglas del reto | ❌ no escritas |
-| Notebook de arranque | ❌ no existe |
+| Script de generación de CSVs | ✅ `experiments/05_generar_csvs.py` |
+| Descripción y reglas del reto | ✅ `kaggle-dataset/Grid_Reliability_Challenge.docx` |
+| Notebook de arranque | ⚠️ el .docx trae el código de carga; falta el .ipynb |
+
+## ⚠️ Este repositorio es privado y tiene que seguir siéndolo
+
+Contiene las respuestas del reto (`kaggle/privado/solution.csv`), la llave que revierte la
+anonimización (`kaggle/privado/mapping_key.json`) y los CSV sin anonimizar
+(`experiments/csv/`). Publicarlo, o invitar a alguien que vaya a competir, rompe el reto.
 
 ## Los tres hechos que más te ahorran tiempo
 
