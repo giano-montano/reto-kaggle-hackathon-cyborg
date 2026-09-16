@@ -24,6 +24,7 @@ ninguna empresa sin ninguna referencia propia en el train.
     python experiments/04_cold_start_estratificado.py
 """
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -61,9 +62,15 @@ def elegir(df, cons, n_hide, seed):
     tope = (P.groupby("emp").size() / 3).apply(np.floor).clip(lower=1).astype(int).to_dict()
     usados = {e: 0 for e in tope}
 
-    # reparto proporcional entre las 9 celdas del cruce
+    # reparto proporcional entre las 9 celdas del cruce, por mayor resto.
+    # Con .round() por celda la suma no era n_hide (para n_hide=34 daba 36): el numero de
+    # sistemas ocultos no era el pedido, y dependia de como cayeran los redondeos.
     celdas = P.groupby(["q_nivel", "q_tam"], observed=True).size()
-    cuota = (celdas / celdas.sum() * n_hide).round().astype(int)
+    exacto = celdas / celdas.sum() * n_hide
+    cuota = np.floor(exacto).astype(int)
+    resto = (exacto - cuota).sort_values(ascending=False)
+    for k in resto.index[:n_hide - int(cuota.sum())]:
+        cuota[k] += 1
 
     elegidos = []
     for (qn, qt), k in cuota.items():
@@ -106,10 +113,13 @@ def evaluar(df, sub, cons, ocultos, etiqueta):
         for s in range(2)], axis=0)
     b = baseline_logmean(va)
 
+    # Bootstrap CON reemplazo. Submuestrear el 70% *sin* reemplazo no es un bootstrap:
+    # estima la varianza de un subconjunto de una poblacion finita y la subestima en ~1.8x
+    # (var = s2/m * (1 - m/n) en vez de s2/m). Con eso la senal/ruido salia inflada.
     boot = np.random.default_rng(0)
     diffs = np.array([
         (lambda i: rmsle(y[i], b[i]) - rmsle(y[i], p[i]))(
-            boot.choice(len(y), int(len(y) * PRIVATE_FRAC), replace=False))
+            boot.choice(len(y), int(len(y) * PRIVATE_FRAC), replace=True))
         for _ in range(N_BOOT)])
 
     print(f"  {etiqueta:<26s} base={rmsle(y, b):.4f}  GBM={rmsle(y, p):.4f}  "
@@ -153,9 +163,27 @@ def main():
            "senal_ruido": round(adv / sig, 1), "filas_frias_en_test": frio,
            "rmsle_baseline": round(rb, 4), "rmsle_gbm": round(rg, 4),
            "criterio_cumplido": bool(ok)}
-    with open("cold_start_seleccion.json", "w", encoding="utf-8") as f:
-        json.dump(out, f, indent=2, ensure_ascii=False)
-    print("\nGuardado en experiments/cold_start_seleccion.json (NO publicar)")
+    # La seleccion congelada es la que genero los CSV que se publican. NO se pisa:
+    # este script no reproduce bit a bit entre entornos (qcut y el orden de groupby cambian
+    # entre versiones de pandas), asi que una corrida nueva da OTRO conjunto de ocultos. Si
+    # se sobreescribe y luego se corre 05, train.csv deja de corresponder con el solution.csv
+    # ya publicado y el reto queda roto.
+    destino = Path("cold_start_seleccion.json")
+    if destino.exists():
+        congelado = json.loads(destino.read_text(encoding="utf-8"))["sistemas_ocultos"]
+        if sorted(congelado) != sorted(ocultos):
+            destino = Path("cold_start_seleccion.NUEVA.json")
+            print()
+            print("!" * 78)
+            print("AVISO: esta corrida NO reproduce la seleccion congelada.")
+            print(f"  congelada {len(congelado)} sistemas | esta corrida {len(ocultos)} | "
+                  f"en comun {len(set(congelado) & set(ocultos))}")
+            print("  Manda la congelada: es la que genero los CSV publicados.")
+            print(f"  Esta corrida se guarda aparte en {destino.name} y NO debe usarse para")
+            print("  regenerar los CSV salvo que se rehaga el reto entero desde cero.")
+            print("!" * 78)
+    destino.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"\nGuardado en experiments/{destino.name} (NO publicar)")
 
 
 if __name__ == "__main__":

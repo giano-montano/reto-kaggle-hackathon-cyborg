@@ -17,6 +17,7 @@ Salida en kaggle/ dentro del repo:
 
 privado/ NO se sube a Kaggle como dataset. Vive en el repo porque el repo es privado.
 """
+import hashlib
 import json
 import os
 import sqlite3
@@ -44,6 +45,9 @@ CUT, TEST_YEAR = 2023, 2024
 ROT_MES = 7          # desfase del calendario: month=1 no es enero
 PUBLIC_FRAC = .30
 
+# sha256 de los 35 sistemas ocultos que generaron los CSV publicados (ver 04)
+HUELLA_CONGELADA = "2cd2b642262a"
+
 
 def main():
     rng = np.random.default_rng(SEED)
@@ -70,6 +74,21 @@ def main():
     con.close()
 
     ocultos = set(json.loads(SEL.read_text(encoding="utf-8"))["sistemas_ocultos"])
+
+    # 04 no reproduce bit a bit entre entornos: una corrida nueva da otro conjunto de ocultos.
+    # Los CSV que ya estan publicados salieron de ESTA seleccion; si cambia, train.csv deja de
+    # corresponder con el solution.csv subido a Kaggle y el reto queda roto en silencio.
+    huella = hashlib.sha256("|".join(sorted(ocultos)).encode()).hexdigest()[:12]
+    if huella != HUELLA_CONGELADA:
+        raise SystemExit("\n".join([
+            "",
+            "La seleccion de sistemas ocultos NO es la que genero los CSV publicados.",
+            f"  esperada {HUELLA_CONGELADA}",
+            f"  obtenida {huella}  ({len(ocultos)} sistemas)",
+            "Restaura experiments/cold_start_seleccion.json desde git antes de continuar.",
+            "Si de verdad quieres rehacer el reto desde cero, actualiza HUELLA_CONGELADA y ten",
+            "presente que hay que volver a subir test.csv, train.csv y solution.csv a Kaggle.",
+        ]))
 
     # --- mapeos de identidad: aleatorios, no ordenados por el codigo original ---
     sis_all = sorted(set(panel.sis) | set(subs.sis) | set(cons.sis))
@@ -120,7 +139,13 @@ def main():
     train.to_csv(OUT / "datos-publicos/train.csv", index=False, float_format="%.4f")
 
     # --- test / solution / sample_submission ---
-    te_src = panel[panel.anio == TEST_YEAR].sort_values(["sis", "ym"]).reset_index(drop=True)
+    # Se baraja ANTES de numerar: si los id se asignan sobre el orden (sis, ym), el propio
+    # orden de los id reconstruye el ranking alfabetico de los codigos de sistema originales
+    # (min(id) por sistema), que es justo lo que docs/04 §4.1 pide no filtrar.
+    # Generador aparte para no alterar el flujo de `rng` ni el resto de los archivos.
+    te_src = (panel[panel.anio == TEST_YEAR]
+              .sample(frac=1, random_state=np.random.default_rng(SEED + 1))
+              .reset_index(drop=True))
     test = comun(te_src)
     test.insert(0, "id", np.arange(1, len(test) + 1))
     test = test.sample(frac=1, random_state=SEED).reset_index(drop=True)

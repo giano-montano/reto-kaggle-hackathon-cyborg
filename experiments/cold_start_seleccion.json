@@ -1,4 +1,5 @@
 {
+  "_nota": "SELECCION CONGELADA: es la que genero los CSV publicados. No regenerar. 04 no reproduce esta lista en otro entorno (qcut/groupby cambian entre versiones de pandas). Las cifras ventaja/sigma/senal_ruido de abajo se midieron con un bootstrap sin reemplazo que subestimaba sigma ~1.8x; los numeros validos, medidos sobre los CSV ya publicados, son ventaja +0.019, sigma 0.006, senal/ruido 3.4, gana en 100% de los remuestreos.",
   "seed": 11,
   "n_hide": 34,
   "sistemas_ocultos": [

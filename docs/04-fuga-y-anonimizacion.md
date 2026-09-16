@@ -186,15 +186,78 @@ Se descartó.
 
 ---
 
-## 6. Checklist antes de publicar
+## 6. Checklist antes de publicar — ✅ verificado el 2026-09-08
 
-- [ ] Ningún `SE####`, código de empresa real o nombre de sistema en los CSVs
-- [ ] Ningún año absoluto en ninguna columna (revisar `fecha_corte`, `fecha_emision`)
-- [ ] `coord_x` / `coord_y` eliminadas
-- [ ] `latitud` / `longitud` transformadas; verificar que el centroide no cae en Perú
-- [ ] Ninguna columna llamada `saidi`, `saifi` o similar
-- [ ] `grep -i` sobre los CSVs buscando: `osinerg`, `minem`, `peru`, `lima`, nombres de
-      empresas, `SE0`
-- [ ] Semilla de anonimización y mapeo de IDs guardados **fuera del repo público**
-      (se necesitan para auditar al top 3)
-- [ ] Enero–febrero 2025 excluidos de todo (reserva de verificación)
+Comprobado sobre los 5 CSV que se suben, no sobre el script que los produce.
+
+- [x] Ningún `SE####`, código de empresa real o nombre de sistema en los CSVs — **0 coincidencias**
+      para `SE0`, `osinerg`, `minem`, `peru`, `lima`, `saidi`, `saifi` y los 12 códigos de
+      empresa reales
+- [x] Ningún año absoluto en ninguna columna — las 2,378 coincidencias de `20\d\d` son
+      subcadenas de valores numéricos y de `id`, no fechas. `fecha_corte` y `fecha_emision` no
+      existen
+- [x] `coord_x` / `coord_y` eliminadas
+- [x] `latitud` / `longitud` transformadas — `x ∈ [-953, 962]`, `y ∈ [-932, 224]`, en km sobre
+      un plano local. **Ningún par es interpretable como lat/lon**: los valores están tres
+      órdenes de magnitud fuera del rango de una latitud
+- [x] Ninguna columna llamada `saidi`, `saifi` o similar
+- [x] Semilla y mapeo de IDs fuera de lo publicado (`kaggle/privado/mapping_key.json`)
+- [x] Enero–febrero 2025 excluidos: el panel llega a `t = 244` = 2024-12; las 232 filas de 2025
+      no aparecen en ningún archivo
+- [x] El mapeo de IDs no preserva el orden original — Spearman entre el orden alfabético del
+      código real y el número publicado: **−0.006 (sistemas)**, **+0.12 (empresas)**, ambos no
+      significativos
+- [x] **El orden de los `id` de `test.csv` tampoco lo preserva** — ver §7
+
+Además, comprobado y limpio: **cero nulos** en las cuatro tablas y ninguna columna constante o
+degenerada (la lección de la [Corrección 2](03-experimentos-y-resultados.md)).
+
+---
+
+## 7. Fuga corregida: el orden de los `id`
+
+`05_generar_csvs.py` numeraba las filas de test tras ordenarlas por `(sistema, mes)` **con el
+código de sistema original**. Consecuencia: `min(id)` por `system_id` reconstruía, exactamente,
+el **orden alfabético de los códigos reales** de las 230 zonas del test — y eso sin necesidad
+de tener la fuente.
+
+No es catastrófico (§5 ya concede que quien encuentre la fuente recupera el mapeo por join de
+valores), pero es un atajo gratis hacia la de-anonimización y contradice el §4.1. **Arreglado:**
+las filas se barajan antes de numerarse. Verificado después del arreglo: Spearman entre el
+orden por `id` y el orden alfabético real = **−0.002 (p = 0.97)**.
+
+Solo cambiaron `test.csv` y `solution.csv`; los otros cuatro archivos son byte a byte idénticos.
+
+---
+
+## 8. Dos residuales conocidos, no corregidos
+
+Se dejan documentados en vez de arreglados, porque el arreglo cuesta más de lo que protege.
+
+### 8.1 La geometría de `x` / `y` conserva la silueta del país
+
+La transformación es una **semejanza** (rotación + escala uniforme): preserva la forma del
+conjunto de puntos exactamente. Quien grafique las 135,154 subestaciones obtiene el mapa real
+de la red, rotado 217° y escalado ×0.97. Para un público peruano, reconocer la silueta de su
+propio país es plausible.
+
+El §4.3 solo se había planteado el riesgo de *pegar un par en Google Maps*, que sí está
+cerrado. Este otro no.
+
+**Por qué no se corrige:** romper la forma exige una escala anisótropa o ruido, y eso destruye
+la propiedad que hace útiles a esas columnas — "dos zonas cercanas en el plano lo están en la
+realidad" — que es justamente lo que permite predecir las zonas sin historia por vecindad. El
+reto perdería más de lo que ganaría. Y quien llegue a reconocer el mapa ya habrá recorrido casi
+toda la cadena de §3 por su cuenta.
+
+### 8.2 El texto publicado usa términos del sector eléctrico en español
+
+La descripción de datos define `demand_sp` como *"demanda máxima de servicio particular"* y
+`demand_ap` como *"alumbrado público"*. Son los nombres de campo originales del regulador, y
+buscarlos acota bastante el origen.
+
+**Por qué pesa poco:** el reto se publica en español para estudiantes peruanos, así que el país
+está dado por el contexto de todos modos. Si se quiere apretar la tuerca, basta con reescribir
+esas dos filas como *"demanda máxima de clientes"* y *"demanda máxima de infraestructura
+pública"* en `kaggle/texto-kaggle.md` y en la guía. Es un cambio de dos líneas y no altera los
+datos.

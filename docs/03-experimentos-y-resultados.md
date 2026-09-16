@@ -11,6 +11,7 @@ propios (§7), y conviene saber cuáles ya aguantaron una revisión.
 
 ## 1. Montaje experimental
 
+
 Se simula la competencia completa:
 
 - **Train:** panel de interrupciones hasta 2023
@@ -32,6 +33,7 @@ RMSLE 0.799**. Ese número era fuga, no habilidad (§7).
 
 ## 2. 🟢 La escalera de baselines
 
+
 `experiments/01_baselines.py`. Sin cold-start artificial (solo el 3% natural del panel).
 
 | Enfoque | RMSLE | RMSE |
@@ -49,6 +51,7 @@ en una tarde. Eso es exactamente lo que se quiere en 4 días.
 ---
 
 ## 3. 🟢 La trampa del log
+
 
 Mira las dos filas en negrita de la tabla anterior. Es el mismo algoritmo, las mismas 59
 features, el mismo cómputo. Lo único que cambia es si se entrena sobre el target crudo o sobre
@@ -81,6 +84,7 @@ casi opuestos.
 
 ## 4. 🟡 Aporte de las tablas auxiliares
 
+
 `experiments/02_tablas_auxiliares.py`.
 
 | Configuración | Global | Sistemas con historia | Sistemas SIN historia (n=84) |
@@ -109,6 +113,7 @@ entregarlas, hay que subir el peso de ese subconjunto.
 ---
 
 ## 5. 🟡 Calibración del cold-start — la decisión más delicada
+
 
 `experiments/03_cold_start.py`. Se esconde la historia completa de un % de sistemas: aparecen
 en test pero no en train. Tres semillas por nivel, porque *qué* sistemas se esconden importa.
@@ -210,6 +215,7 @@ justificación sigue en pie y es suficiente.
 
 ## 6. 🟢 ¿El leaderboard discrimina?
 
+
 La pregunta de fondo: con 2,715 filas de test y un 70% privado (~1,900 filas), ¿el ranking
 final refleja calidad o azar?
 
@@ -231,9 +237,69 @@ el orden exacto dentro del top 3 puede no serlo.
 
 ---
 
-## 7. Registro de correcciones
+## 7. 🟢 Verificación independiente sobre los CSV publicados
 
-Tres veces un resultado resultó estar mal. Se documentan porque la lección es reutilizable.
+
+Reproducción de la escalera **solo desde `kaggle/datos-publicos/`**, puntuada contra
+`kaggle/privado/solution.csv`, sin tocar `horalux.db` ni `experiments/csv/`. Es la
+comprobación que más vale: mide el reto que van a recibir los participantes, no el que
+describen los scripts.
+
+| Enfoque | RMSLE | RMSE | Public | Private | solo zonas frías |
+|---|---|---|---|---|---|
+| Mediana global | 0.9193 | 11.42 | 0.9296 | 0.9148 | 0.8660 |
+| Mediana por zona (3 años) — *el notebook de arranque* | 0.8747 | 11.15 | 0.8766 | 0.8839 | 0.9035 |
+| **`exp(media de log)` 3 años — baseline fuerte** | **0.8513** | 11.08 | 0.8555 | 0.8495 | 0.9035 |
+| **GBM sobre target crudo — la trampa** | **0.9563** | **10.80** | 0.9551 | 0.9568 | 1.0184 |
+| **GBM sobre `log1p` + auxiliares — modelo bueno** | **0.8321** | 11.07 | 0.8365 | 0.8302 | 0.8477 |
+
+**La escalera está poblada y en el orden correcto**: 0.919 → 0.875 → 0.851 → 0.832. Hay tres
+peldaños entre "no hacer nada" y "bien hecho", y el notebook de arranque cae exactamente en el
+segundo.
+
+**La trampa del log es más fuerte de lo documentado.** Con el cold-start del 15% aplicado, el
+GBM crudo da **0.9563**: no "empata con no hacer nada" (0.9193) como decía la Corrección 3,
+sino que queda **0.037 por debajo de predecir una constante**. Entrenar sobre el target crudo
+es literalmente peor que no modelar. El titular de la Corrección 3 valía para la escalera sin
+cold-start; con cold-start la trampa vuelve a morder fuerte.
+
+**Y el doble filo sigue intacto:** el GBM crudo es el **mejor de todos en RMSE (10.80)** y el
+peor en RMSLE. Las dos métricas ordenan al revés, que es lo que hace la lección memorable.
+
+**Ventaja y ruido** (bootstrap con reemplazo, 200 repeticiones sobre el 70% privado):
+
+```
+ventaja (baseline fuerte − modelo bueno) = +0.0193 en privado
+sigma                                    =  0.0059
+senal/ruido                              =  3.4
+el modelo bueno gana en                  =  100% de los remuestreos
+```
+
+Para separar **dos equipos buenos entre sí** el ruido relevante es otro y es más chico, porque
+sus predicciones están correlacionadas: la σ de la *diferencia* entre dos GBM bien hechos con
+hiperparámetros distintos es **0.0015 – 0.0020**. Es decir, dos equipos separados por menos de
+**~0.004** están dentro de dos sigmas. La guía de premiación de
+[doc 06](06-publicacion.md) usa 0.003, que es del orden correcto.
+
+### Cold-start, verificado
+
+- 35 sistemas ocultos a propósito + 7 sin historia de forma natural = **42 sistemas, 500 filas
+  de test (18.4%)**
+- Ninguno de los 42 tiene fila alguna en `train.csv`, y los 42 aparecen en `test.csv`
+- **Todos tienen al menos una tabla auxiliar**: ninguno quedó fuera de `substations.csv` *y* de
+  `consumption.csv` a la vez, así que ninguno es impredecible por construcción
+- Sobre las zonas frías, el modelo bueno (0.8477) le saca **0.056** al baseline (0.9035): ahí
+  es donde las auxiliares dejan de ser decorativas, que era exactamente el objetivo de §5
+
+Script: se reconstruyó desde cero para esta verificación; `06_validar_entregables.py` cubre
+solo los baselines sin modelo.
+
+---
+
+## 8. Registro de correcciones
+
+Siete veces un resultado resultó estar mal. Se documentan porque la lección es reutilizable
+y porque explican por qué en este proyecto la postura es verificar, no confiar.
 
 ### ❌ Corrección 1 — fuga por lags (RMSLE 0.799 → no válido)
 
@@ -304,12 +370,84 @@ que las tablas auxiliares importen), no la discriminación.
 
 ---
 
-## 8. Pendientes experimentales
+---
 
-- [ ] **Selección estratificada de los sistemas ocultos y verificación** (§5). Bloquea la
-      generación de los CSVs
-- [ ] Confirmar la escalera con el conjunto oculto definitivo, no con uno aleatorio
-- [ ] Verificar que la transformación de coordenadas (doc 04) no degrada el aporte de las
-      features geográficas
-- [ ] Producir el CSV del baseline fuerte y el del modelo de referencia, para validarlos
-      contra el leaderboard real una vez creada la competencia (doc 05 §6)
+### ❌ Corrección 6 — el bootstrap subestimaba el ruido en ~1.8x
+
+`03_cold_start.py` y `04_cold_start_estratificado.py` estimaban σ **submuestreando el 70% de
+las filas sin reemplazo**. Eso no es un bootstrap: mide la varianza de un subconjunto de una
+población finita, que vale `s²/m · (1 − m/n)` en vez de `s²/m`. Con m/n = 0.70 el factor es
+0.30, o sea **σ sale 1.8 veces más chico** del que corresponde.
+
+**Consecuencia:** todas las cifras de señal/ruido publicadas antes están infladas por ese
+factor. Las de §5 (4.8 → 5.1–6.1) y las de la tabla estratificada (4.1–5.9) hay que leerlas
+divididas entre ~1.8.
+
+**Los números correctos**, medidos con bootstrap con reemplazo sobre los CSV ya publicados:
+
+| | ventaja | σ | señal/ruido | gana en |
+|---|---|---|---|---|
+| baseline fuerte vs GBM sobre log1p, 70% privado | **+0.019** | **0.006** | **3.4** | **100%** |
+
+**Qué NO cambia:** la ventaja en sí (+0.019 a +0.021) siempre se midió bien, el modelo bueno
+le gana al baseline en el 100% de los remuestreos, y la selección congelada sigue siendo
+válida. Lo que cambia es cuánta confianza declarar: señal/ruido 3.4, no 5.9.
+
+**Cómo se detectó:** al reproducir el termómetro desde cero contra `kaggle/datos-publicos/` y
+obtener σ = 0.0059 donde el script reportaba 0.0035.
+
+**Arreglo:** `replace=True` en el bootstrap de `04_cold_start_estratificado.py`.
+
+**Lección:** submuestrear sin reemplazo se parece a un bootstrap y no lo es. Si tu σ sale
+sospechosamente chico, revisa el remuestreo antes que el modelo.
+
+---
+
+### ❌ Corrección 7 — la selección estratificada no es reproducible entre entornos
+
+`04_cold_start_estratificado.py` es determinista **dentro** de un entorno, pero no entre
+entornos: `pd.qcut` y el orden de `groupby` cambian entre versiones de pandas, y el
+`rng.permutation` que sigue recorre entonces otro orden.
+
+Al re-ejecutarlo (pandas 2.3.1 / numpy 2.2.1) sale un conjunto de **36 sistemas de los que
+solo 21 coinciden** con los 35 congelados que generaron los CSV publicados. Además el reparto
+por celda usaba `.round()` independiente en cada una de las 9 celdas, así que la suma no era
+`N_HIDE`: pidiendo 34 devolvía 36.
+
+**Por qué importa:** `05_generar_csvs.py` lee esa lista. Si alguien re-corre `04` y luego `05`,
+el `train.csv` deja de corresponder con el `solution.csv` que ya está subido a Kaggle — y no
+falla nada, simplemente el reto queda roto en silencio.
+
+**Arreglos aplicados:**
+- El reparto por celda pasa a **mayor resto**, así la suma es exactamente `N_HIDE`.
+- `04` **ya no pisa** `cold_start_seleccion.json`: si la corrida no coincide con la congelada,
+  avisa y escribe en `cold_start_seleccion.NUEVA.json`.
+- `05` verifica una **huella sha256** de la lista y aborta si no es la que generó los CSV.
+
+**La selección congelada de 35 sistemas es la fuente de verdad**, no el script que la produjo.
+Está verificada extremo a extremo sobre los CSV publicados (§7), que es lo que de verdad
+importa.
+
+**Lección:** "las semillas están fijas" no es lo mismo que "es reproducible". Si un artefacto
+tiene que sobrevivir, congélalo y verifícalo con una huella; no confíes en poder regenerarlo.
+
+---
+
+## 9. Pendientes experimentales
+
+Todos cerrados. Se dejan con su resultado porque el rastro importa.
+
+- [x] **Selección estratificada de los sistemas ocultos y verificación** (§5) — hecha,
+      congelada en `experiments/cold_start_seleccion.json` y verificada sobre los CSV
+      publicados (§7). Ver también la Corrección 7: el script no la reproduce entre entornos,
+      la lista congelada es la fuente de verdad
+- [x] **Confirmar la escalera con el conjunto oculto definitivo** — §7: 0.919 → 0.875 → 0.851
+      → 0.832, con la trampa en 0.956
+- [x] **Verificar que la transformación de coordenadas no degrada las features geográficas** —
+      es una semejanza (rotación + escala uniforme), así que las distancias relativas se
+      conservan exactas salvo un factor global. Las features de vecindad valen lo mismo antes
+      y después. El coste está en el doc 04 §5, no en el modelo
+- [x] **Producir el CSV del baseline fuerte y del modelo de referencia** — el baseline fuerte
+      está en [doc 06](06-publicacion.md); el notebook de arranque
+      (`kaggle/notebook-de-arranque.ipynb`) produce el peldaño de la mediana por zona y da
+      **0.8747**, que es el que verá el organizador al probar el leaderboard
