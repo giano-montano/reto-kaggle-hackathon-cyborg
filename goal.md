@@ -297,28 +297,37 @@ sirve el próximo año cambiando el año de corte.
 
 ---
 
-## 9. Pendientes de construcción
+## 9. Estado de construcción
 
 **Bloqueante:** ✅ **resuelto** — ver [doc 03 §5](docs/03-experimentos-y-resultados.md)
 - [x] Selección estratificada de los sistemas ocultos + verificación
-      (`experiments/04_cold_start_estratificado.py`, semilla 11: 35 sistemas,
-      ventaja **+0.0205**, señal/ruido 5.9, representativo en nivel, tamaño y empresa)
+      (`experiments/04_cold_start_estratificado.py`, semilla 11: **35 sistemas congelados**,
+      ventaja **+0.019**, representativo en nivel, tamaño y empresa).
+      ⚠️ El script **no reproduce esa lista en otro entorno**; la lista congelada es la fuente
+      de verdad ([doc 03 §8, Corrección 7](docs/03-experimentos-y-resultados.md))
 
-**Generación de datos:** ✅ **hecha**
+**Generación de datos:** ✅ **hecha y verificada de forma independiente**
 - [x] Script `horalux.db` → 5 CSVs anonimizados (`experiments/05_generar_csvs.py`)
-- [x] Archivo `solution.csv` con la columna `Usage` (822 Public / 1,893 Private)
-- [x] Semilla, mapeo de IDs y lista de ocultos en `kaggle-dataset/privado/mapping_key.json`
-- [x] Validación extremo a extremo (`experiments/06_validar_entregables.py`):
-      baseline fuerte **0.8466** en privado, dentro del rango esperado
+- [x] `solution.csv` con la columna `Usage` (822 Public / 1,893 Private)
+- [x] Semilla, mapeo de IDs y lista de ocultos en `kaggle/privado/mapping_key.json`
+- [x] **Verificación extremo a extremo desde los CSV publicados**
+      ([doc 03 §7](docs/03-experimentos-y-resultados.md)): escalera 0.919 → 0.875 → 0.851 →
+      0.832, trampa del log en 0.956, ventaja +0.019 con el modelo bueno ganando en el 100%
+      de los remuestreos
+- [x] Anonimización auditada: cero términos delatores en los 5 CSV, cero nulos, coordenadas no
+      geolocalizables, mapeo de IDs sin correlación con el orden original
+- [x] Cold-start verificado: 42 zonas / 500 filas (18.4%), todas con al menos una tabla auxiliar
 
-**Montaje en Kaggle:**
-- [ ] Verificar que RMSLE está en las métricas precargadas (§5 del [doc 05](docs/05-kaggle-plataforma.md))
-- [ ] Redactar descripción, diccionario de datos público y reglas
-- [ ] Notebook de arranque (carga + baseline de la mediana), **sin** revelar la solución del
-      log-transform
-- [ ] Validar contra el leaderboard real que el baseline da ≈0.83–0.85
+**Textos y materiales:** ✅ **listos**
+- [x] Textos del wizard (`kaggle/texto-kaggle.md`), guía del participante (`.docx`)
+- [x] **Notebook de arranque** (`kaggle/notebook-de-arranque.ipynb`): carga, validación temporal
+      honesta y baseline de la mediana. Ejecuta de principio a fin y da **0.8747**, sin revelar
+      el log-transform
 
----
+**Montaje en Kaggle:** ⬜ pendiente del organizador — [doc 06](docs/06-publicacion.md)
+- [ ] Verificar que RMSLE está en las métricas precargadas del wizard
+- [ ] Subir los 5 CSV + `solution.csv`, pegar los textos, configurar 5 envíos/día
+- [ ] Validar contra el leaderboard real que el baseline fuerte da ≈0.845
 
 ## Anexo: inventario de `horalux.db`
 

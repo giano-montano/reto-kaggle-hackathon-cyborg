@@ -11,6 +11,7 @@ propios (§7), y conviene saber cuáles ya aguantaron una revisión.
 
 ## 1. Montaje experimental
 
+
 Se simula la competencia completa:
 
 - **Train:** panel de interrupciones hasta 2023
@@ -32,6 +33,7 @@ RMSLE 0.799**. Ese número era fuga, no habilidad (§7).
 
 ## 2. 🟢 La escalera de baselines
 
+
 `experiments/01_baselines.py`. Sin cold-start artificial (solo el 3% natural del panel).
 
 | Enfoque | RMSLE | RMSE |
@@ -49,6 +51,7 @@ en una tarde. Eso es exactamente lo que se quiere en 4 días.
 ---
 
 ## 3. 🟢 La trampa del log
+
 
 Mira las dos filas en negrita de la tabla anterior. Es el mismo algoritmo, las mismas 59
 features, el mismo cómputo. Lo único que cambia es si se entrena sobre el target crudo o sobre
@@ -81,6 +84,7 @@ casi opuestos.
 
 ## 4. 🟡 Aporte de las tablas auxiliares
 
+
 `experiments/02_tablas_auxiliares.py`.
 
 | Configuración | Global | Sistemas con historia | Sistemas SIN historia (n=84) |
@@ -109,6 +113,7 @@ entregarlas, hay que subir el peso de ese subconjunto.
 ---
 
 ## 5. 🟡 Calibración del cold-start — la decisión más delicada
+
 
 `experiments/03_cold_start.py`. Se esconde la historia completa de un % de sistemas: aparecen
 en test pero no en train. Tres semillas por nivel, porque *qué* sistemas se esconden importa.
@@ -210,6 +215,7 @@ justificación sigue en pie y es suficiente.
 
 ## 6. 🟢 ¿El leaderboard discrimina?
 
+
 La pregunta de fondo: con 2,715 filas de test y un 70% privado (~1,900 filas), ¿el ranking
 final refleja calidad o azar?
 
@@ -231,9 +237,69 @@ el orden exacto dentro del top 3 puede no serlo.
 
 ---
 
-## 7. Registro de correcciones
+## 7. 🟢 Verificación independiente sobre los CSV publicados
 
-Tres veces un resultado resultó estar mal. Se documentan porque la lección es reutilizable.
+
+Reproducción de la escalera **solo desde `kaggle/datos-publicos/`**, puntuada contra
+`kaggle/privado/solution.csv`, sin tocar `horalux.db` ni `experiments/csv/`. Es la
+comprobación que más vale: mide el reto que van a recibir los participantes, no el que
+describen los scripts.
+
+| Enfoque | RMSLE | RMSE | Public | Private | solo zonas frías |
+|---|---|---|---|---|---|
+| Mediana global | 0.9193 | 11.42 | 0.9296 | 0.9148 | 0.8660 |
+| Mediana por zona (3 años) — *el notebook de arranque* | 0.8747 | 11.15 | 0.8766 | 0.8839 | 0.9035 |
+| **`exp(media de log)` 3 años — baseline fuerte** | **0.8513** | 11.08 | 0.8555 | 0.8495 | 0.9035 |
+| **GBM sobre target crudo — la trampa** | **0.9563** | **10.80** | 0.9551 | 0.9568 | 1.0184 |
+| **GBM sobre `log1p` + auxiliares — modelo bueno** | **0.8321** | 11.07 | 0.8365 | 0.8302 | 0.8477 |
+
+**La escalera está poblada y en el orden correcto**: 0.919 → 0.875 → 0.851 → 0.832. Hay tres
+peldaños entre "no hacer nada" y "bien hecho", y el notebook de arranque cae exactamente en el
+segundo.
+
+**La trampa del log es más fuerte de lo documentado.** Con el cold-start del 15% aplicado, el
+GBM crudo da **0.9563**: no "empata con no hacer nada" (0.9193) como decía la Corrección 3,
+sino que queda **0.037 por debajo de predecir una constante**. Entrenar sobre el target crudo
+es literalmente peor que no modelar. El titular de la Corrección 3 valía para la escalera sin
+cold-start; con cold-start la trampa vuelve a morder fuerte.
+
+**Y el doble filo sigue intacto:** el GBM crudo es el **mejor de todos en RMSE (10.80)** y el
+peor en RMSLE. Las dos métricas ordenan al revés, que es lo que hace la lección memorable.
+
+**Ventaja y ruido** (bootstrap con reemplazo, 200 repeticiones sobre el 70% privado):
+
+```
+ventaja (baseline fuerte − modelo bueno) = +0.0193 en privado
+sigma                                    =  0.0059
+senal/ruido                              =  3.4
+el modelo bueno gana en                  =  100% de los remuestreos
+```
+
+Para separar **dos equipos buenos entre sí** el ruido relevante es otro y es más chico, porque
+sus predicciones están correlacionadas: la σ de la *diferencia* entre dos GBM bien hechos con
+hiperparámetros distintos es **0.0015 – 0.0020**. Es decir, dos equipos separados por menos de
+**~0.004** están dentro de dos sigmas. La guía de premiación de
+[doc 06](06-publicacion.md) usa 0.003, que es del orden correcto.
+
+### Cold-start, verificado
+
+- 35 sistemas ocultos a propósito + 7 sin historia de forma natural = **42 sistemas, 500 filas
+  de test (18.4%)**
+- Ninguno de los 42 tiene fila alguna en `train.csv`, y los 42 aparecen en `test.csv`
+- **Todos tienen al menos una tabla auxiliar**: ninguno quedó fuera de `substations.csv` *y* de
+  `consumption.csv` a la vez, así que ninguno es impredecible por construcción
+- Sobre las zonas frías, el modelo bueno (0.8477) le saca **0.056** al baseline (0.9035): ahí
+  es donde las auxiliares dejan de ser decorativas, que era exactamente el objetivo de §5
+
+Script: se reconstruyó desde cero para esta verificación; `06_validar_entregables.py` cubre
+solo los baselines sin modelo.
+
+---
+
+## 8. Registro de correcciones
+
+Siete veces un resultado resultó estar mal. Se documentan porque la lección es reutilizable
+y porque explican por qué en este proyecto la postura es verificar, no confiar.
 
 ### ❌ Corrección 1 — fuga por lags (RMSLE 0.799 → no válido)
 
