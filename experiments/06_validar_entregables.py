@@ -8,6 +8,7 @@ algo esta mal en la generacion o en el archivo de solucion (docs/05 §6).
 
     python experiments/06_validar_entregables.py
 """
+import os
 from pathlib import Path
 
 import numpy as np
@@ -76,6 +77,52 @@ def main():
     print(f"\nreparto Usage: {(X.Usage=='Public').sum()} Public / "
           f"{(X.Usage=='Private').sum()} Private "
           f"({(X.Usage=='Public').mean():.0%}/{(X.Usage=='Private').mean():.0%})")
+
+    alineacion(test, sol)
+
+
+def alineacion(test, sol):
+    """Cada target de solution.csv debe ser el SAIDI real de la fila de test que lleva ese id.
+
+    Es el chequeo que mas importa y el unico que no se puede hacer entre los CSV: hay que
+    volver a la base. Si test.csv y solution.csv se generan en corridas distintas, los ids
+    siguen cuadrando, los valores siguen siendo los correctos como conjunto, y sin embargo
+    cada target queda pegado a la fila equivocada. El reto se rompe entero y nada lo delata.
+    Paso una vez: test.csv y solution.csv quedaron desfasados y las 230 zonas estaban mal.
+    """
+    import json
+    import sqlite3
+
+    key = D / "privado/mapping_key.json"
+    db = next((p for p in [Path(os.environ["HORALUX_DB"]) if os.environ.get("HORALUX_DB")
+                           else None, D.parent / "data" / "horalux.db"] if p and p.exists()), None)
+    if not key.exists() or db is None:
+        print("\n[alineacion] omitida: falta mapping_key.json o horalux.db")
+        return
+
+    k = json.loads(key.read_text(encoding="utf-8"))
+    inv_z = {v: a for a, v in k["map_sistema"].items()}
+    inv_t = {int(v): int(a) for a, v in k["map_t"].items()}
+
+    con = sqlite3.connect(db)
+    real = pd.read_sql("SELECT cod_sist_elec sis, mes ym, saidi FROM interruption_records "
+                       "WHERE mes/100=2024", con)
+    con.close()
+    rm = {(r.sis, r.ym): r.saidi for r in real.itertuples()}
+
+    m = test.merge(sol, on="id")
+    m["sis"] = m.zone_id.map(inv_z)
+    m["ym"] = m.t.map(inv_t)
+    m["db"] = [rm.get((s, y)) for s, y in zip(m.sis, m.ym)]
+    falt = int(m.db.isna().sum())
+    dif = (m.target - m.db).abs().max() if falt == 0 else float("nan")
+    ok = falt == 0 and dif < 1e-3
+
+    print(f"\nalineacion test <-> solution <-> base")
+    print(f"  filas verificadas {len(m):,}  sin correspondencia {falt}  "
+          f"desviacion maxima {dif:.6f}")
+    print(f"  -> {'OK: cada target es el SAIDI real de su zona y su mes' if ok else
+                  '*** DESALINEADO: NO PUBLICAR. Regenerar con 05 en una sola corrida ***'}")
 
 
 if __name__ == "__main__":
