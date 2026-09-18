@@ -8,6 +8,33 @@ Archivo auditado: `data/horalux.db` — 756 MB, 8 tablas, 2,249,676 registros no
 
 ---
 
+## Fuentes de origen (verificadas)
+
+Los tres datasets están en la Plataforma Nacional de Datos Abiertos, publicados por
+**OSINERGMIN** y bajo licencia Open Data Commons Attribution (ODC-BY). Cada uno trae CSV,
+metadatos DOCX y **diccionario de datos XLSX**.
+
+| Tabla | Dataset de origen | Diccionario |
+|---|---|---|
+| `interruption_records` | [Indicadores de Calidad de Suministro (SAIDI, SAIFI)](https://www.datosabiertos.gob.pe/dataset/indicadores-de-calidad-de-suministro-de-las-empresas-de-distribuci%C3%B3n-el%C3%A9ctrica-nivel) | [XLSX](https://www.datosabiertos.gob.pe/sites/default/files/Diccionario%20de%20datos%20indicadores%20SAIDI%20SAIFI.xlsx) |
+| `consumption_records` | [Reporte del consumo de energía eléctrica (kWh-mes)](https://www.datosabiertos.gob.pe/dataset/reporte-del-consumo-de-energ%C3%ADa-el%C3%A9ctrica-kwh-mes-organismo-supervisor-de-la-inversi%C3%B3n-en) | [XLSX](https://www.datosabiertos.gob.pe/sites/default/files/Diccionario%20de%20datos%20Facturacion%20Electrica_1.xlsx) |
+| `substation_records` | [Subestaciones de Distribución de Energía Eléctrica](https://www.datosabiertos.gob.pe/dataset/subestaciones-de-distribuci%C3%B3n-de-energ%C3%ADa-el%C3%A9ctrica-organismo-supervisor-de-la-inversi%C3%B3n-en) | [XLSX](https://www.datosabiertos.gob.pe/sites/default/files/Diccionario%20de%20datos%20indicadores%20SED_0.xlsx) |
+
+⚠️ **Las subestaciones las publica OSINERGMIN, no MINEM**, pese a que la base las etiqueta
+`source = 'MINEM_2023'`.
+
+⚠️ El portal responde **HTTP 418** a `curl`/`wget`. Hay que descargar desde el navegador o
+pasar cabeceras de navegador (`User-Agent` + `Referer`).
+
+Definiciones oficiales del target, textuales del diccionario:
+
+> **SAIDI** — duración de interrupción media por usuario, en **horas / usuario-mes**
+> **SAIFI** — frecuencia de interrupción media por usuario, en **interrupciones / usuario-mes**
+
+Copia local de los tres diccionarios en [`fuentes/`](fuentes/).
+
+---
+
 ## Resumen ejecutivo
 
 | Tabla | Filas | Periodo | Veredicto |

@@ -1,4 +1,4 @@
-id,system_id,company_id,t,month
+id,zone_id,company_id,t,month
 634,SYS_574,EMP_09,242,5
 2050,SYS_493,EMP_05,233,8
 1072,SYS_552,EMP_23,236,11

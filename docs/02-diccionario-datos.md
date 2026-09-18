@@ -48,7 +48,7 @@ persistentes en el tiempo.
 
 ### A.2 `substation_records`
 
-Inventario de subestaciones de distribución. Fuente: MINEM. Snapshot único con datos a
+Inventario de subestaciones de distribución. Fuente: OSINERGMIN (la base la etiqueta `MINEM_2023`, pero el dataset lo publica OSINERGMIN — ver doc 01). Snapshot único con datos a
 2023-12-31.
 
 | Columna | Tipo | Nulos | Descripción |
@@ -173,7 +173,7 @@ descubrir. No es un problema — es información legítima del train.
 | `ownership` | `Distribuidora` / `Tercero`, recodificado a `A`/`B` |
 | `x` / `y` | **Coordenadas transformadas** (centradas y rotadas, ver doc 04) |
 
-### B.4 `consumption.csv` — ~755,000 filas (solo hasta 2023)
+### B.4 `consumption.csv` — 125,994 filas (solo hasta 2023)
 
 | Columna | Descripción |
 |---|---|

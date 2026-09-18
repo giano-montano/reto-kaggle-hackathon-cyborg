@@ -1,4 +1,4 @@
-system_id,capacity,demand_sp,demand_ap,voltage_class,ownership,x,y
+zone_id,capacity,demand_sp,demand_ap,voltage_class,ownership,x,y
 SYS_001,15,9.09,0,VE,B,409.616,98.112
 SYS_001,15,11.07,0,VE,B,409.631,99.324
 SYS_001,15,9.45,0,VE,B,408.893,99.39

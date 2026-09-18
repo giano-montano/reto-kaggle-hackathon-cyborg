@@ -304,6 +304,47 @@ que las tablas auxiliares importen), no la discriminación.
 
 ---
 
+### ❌ Corrección 6 — las filas repetidas de consumo no eran geografía
+
+Al auditar `consumption_records` se observó que solo el 5.7% de las filas tenía clave única:
+el resto compartía (sistema, periodo, tarifa, uso) y difería solo en `customer_count`. La
+primera explicación que se dio fue que eran un desglose por distrito que el cargador había
+perdido, porque la tabla tiene columnas `department`/`province`/`district` al 100% NULL.
+
+**Era incorrecto.** El diccionario de datos oficial del dataset
+([`Diccionario de datos Facturacion Electrica_1.xlsx`](https://www.datosabiertos.gob.pe/sites/default/files/Diccionario%20de%20datos%20Facturacion%20Electrica_1.xlsx))
+lista 13 campos y **ninguno es geográfico**:
+
+```
+FECHA_CORTE  FECHA_EMISION  MES_FACTURACION  COD_EMPRESA  RAZON_SOCIAL  GRUPO
+COD_SIS_ELECTR  COD_TARIFA  CTARIFA  ATARIFA  USO  SUMINISTROS  PROMEDIO_CONSUMO
+```
+
+La dimensión que falta es **`CTARIFA`** (código del grupo de tarifas), el único campo del
+diccionario que `horalux.db` no conservó. Las columnas de geografía, `kwh_consumed` y
+`billing_amount` no son "columnas nulas": son **columnas fantasma** que el cargador creó para
+campos que el dataset nunca tuvo. Lo mismo ocurre en subestaciones con `max_demanda_total` y
+`factor_carga`, ausentes del diccionario oficial de ese dataset.
+
+**Cómo se detectó:** al descargar los diccionarios oficiales de los tres datasets de origen.
+
+**Qué se hizo:** `05_generar_csvs.py` colapsa las filas ambiguas sumando suministros y
+reponderando el consumo medio. El experimento 09 verifica que no se pierde nada:
+
+| | filas | suministros | energía |
+|---|---|---|---|
+| sin colapsar | 755,460 | 202,455,006 | 36,882,139,132 |
+| colapsado | 125,994 | 202,455,006 | 36,882,139,132 |
+
+Y el modelo puntúa **0.8154 en ambos casos**. Además elimina una trampa real: un
+`drop_duplicates()` sobre el archivo anterior —un reflejo razonable ante filas que parecen
+repetidas— borraba el **90%** de los suministros en silencio.
+
+**Lección:** antes de explicar una anomalía con una hipótesis plausible, bajar el diccionario
+de datos de la fuente. Estaba a una descarga de distancia.
+
+---
+
 ## 8. Pendientes experimentales
 
 - [ ] **Selección estratificada de los sistemas ocultos y verificación** (§5). Bloquea la

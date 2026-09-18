@@ -28,19 +28,19 @@ def main():
     cons = pd.read_csv(D / "datos-publicos/consumption.csv")
 
     print("estructura")
-    print(f"  train  {len(train):>7,} filas  {train.system_id.nunique():>3} sistemas  "
+    print(f"  train  {len(train):>7,} filas  {train.zone_id.nunique():>3} sistemas  "
           f"t={train.t.min()}..{train.t.max()}")
-    print(f"  test   {len(test):>7,} filas  {test.system_id.nunique():>3} sistemas  "
+    print(f"  test   {len(test):>7,} filas  {test.zone_id.nunique():>3} sistemas  "
           f"t={test.t.min()}..{test.t.max()}")
-    print(f"  subs   {len(sub):>7,} filas  {sub.system_id.nunique():>3} sistemas")
-    print(f"  cons   {len(cons):>7,} filas  {cons.system_id.nunique():>3} sistemas")
+    print(f"  subs   {len(sub):>7,} filas  {sub.zone_id.nunique():>3} sistemas")
+    print(f"  cons   {len(cons):>7,} filas  {cons.zone_id.nunique():>3} sistemas")
 
-    frios = sorted(set(test.system_id) - set(train.system_id))
-    m_frio = test.system_id.isin(frios)
+    frios = sorted(set(test.zone_id) - set(train.zone_id))
+    m_frio = test.zone_id.isin(frios)
     print(f"\ncold-start: {len(frios)} sistemas sin historia, {m_frio.sum()} filas "
           f"({m_frio.mean():.1%} del test)")
-    print(f"cobertura del join: substations {test.system_id.isin(sub.system_id).mean():.1%}  "
-          f"consumption {test.system_id.isin(cons.system_id).mean():.1%}")
+    print(f"cobertura del join: substations {test.zone_id.isin(sub.zone_id).mean():.1%}  "
+          f"consumption {test.zone_id.isin(cons.zone_id).mean():.1%}")
 
     # identidad de las componentes (solo existe en train)
     d = (train.target - train[["target_a", "target_b", "target_c"]].sum(axis=1)).abs()
@@ -48,22 +48,22 @@ def main():
 
     # --- baselines calculados solo desde publico/ ---
     ult = train[train.t > train.t.max() - 36]
-    logmean = ult.groupby("system_id").target.apply(lambda x: np.log1p(x).mean())
-    med = ult.groupby("system_id").target.median()
+    logmean = ult.groupby("zone_id").target.apply(lambda x: np.log1p(x).mean())
+    med = ult.groupby("zone_id").target.median()
     glob_med = float(train.target.median())
     glob_log = float(np.log1p(train.target).mean())
 
     X = test.merge(sol, on="id")
     preds = {
         "mediana global": np.full(len(X), glob_med),
-        "mediana del sistema (3 anios)": X.system_id.map(med).fillna(glob_med).values,
+        "mediana del sistema (3 anios)": X.zone_id.map(med).fillna(glob_med).values,
         "exp(media de log) 3 anios": np.expm1(
-            X.system_id.map(logmean).fillna(glob_log).values),
+            X.zone_id.map(logmean).fillna(glob_log).values),
     }
 
     print(f"\n{'baseline':<32s} {'TODO':>8s} {'Public':>8s} {'Private':>8s} {'frios':>8s}")
     pub, pri = X.Usage == "Public", X.Usage == "Private"
-    cold = X.system_id.isin(frios)
+    cold = X.zone_id.isin(frios)
     for nom, p in preds.items():
         print(f"{nom:<32s} {rmsle(X.target, p):8.4f} {rmsle(X.target[pub], p[pub]):8.4f} "
               f"{rmsle(X.target[pri], p[pri]):8.4f} {rmsle(X.target[cold], p[cold]):8.4f}")

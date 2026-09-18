@@ -55,8 +55,10 @@ fechas absolutas.
 4. **Subir `solution.csv`** en el campo de archivo de solución. Ya trae la columna `Usage`
    con el reparto 30/70 (822 Public / 1,893 Private).
 
-5. **Pegar los textos** de `texto-kaggle.md` en Title, Subtitle, Description, Evaluation,
-   Data, Rules, Timeline y Prizes. Completar lo que está `[entre corchetes]`.
+5. **Pegar los textos** de [`../kaggle/texto-kaggle.md`](../kaggle/texto-kaggle.md).
+   El editor de Kaggle organiza el Overview en secciones —*Description*, *Evaluation*,
+   *Prizes*, *Citation*— y el archivo trae un bloque por cada una, más las descripciones
+   por archivo para la pestaña **Data**. Completar lo que está `[entre corchetes]`.
 
 6. **Configurar:** 5 envíos por día, equipos de hasta 3, acceso por enlace de invitación.
 

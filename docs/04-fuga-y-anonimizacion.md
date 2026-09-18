@@ -12,7 +12,7 @@ los CSVs**: hay dos columnas que si se publican tal cual anulan todo el esfuerzo
 Los indicadores SAIDI/SAIFI por empresa y sistema eléctrico están publicados por OSINERGMIN
 en la [Plataforma Nacional de Datos Abiertos](https://www.datosabiertos.gob.pe/dataset/indicadores-de-calidad-de-suministro-de-las-empresas-de-distribuci%C3%B3n-el%C3%A9ctrica-nivel),
 descargables en CSV, con exactamente las mismas columnas que tiene `horalux.db`. Lo mismo
-aplica al reporte de consumo eléctrico. Las subestaciones vienen de MINEM.
+aplica al reporte de consumo eléctrico y al de subestaciones, que también publica OSINERGMIN — y este último trae además un servicio ArcGIS que las dibuja sobre un mapa sin necesidad de descargar nada.
 
 Es decir: **las respuestas del test están a una descarga de distancia.** Con 4 días, premio en
 juego y estudiantes de informática, hay que asumir que alguien puede llegar ahí.

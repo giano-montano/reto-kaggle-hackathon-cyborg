@@ -10,7 +10,7 @@ Salida en kaggle/ dentro del repo:
   datos-publicos/train.csv               panel de interrupciones <=2023, sin la historia de los ocultos
   datos-publicos/test.csv                pares (sistema, mes) de 2024
   datos-publicos/substations.csv         inventario crudo de subestaciones
-  datos-publicos/consumption.csv         consumo crudo por sistema/tarifa/mes <=2023
+  datos-publicos/consumption.csv         consumo por sistema/periodo/tarifa/segmento <=2023
   datos-publicos/sample_submission.csv   plantilla
   privado/solution.csv            respuestas + columna Usage (30/70)
   privado/mapping_key.json        mapeos, semillas y lista de ocultos
@@ -60,13 +60,22 @@ def main():
                tension_primaria AS tension, propiedad AS prop,
                latitud AS lat, longitud AS lon
         FROM substation_records WHERE cod_sistema IS NOT NULL AND cod_sistema <> ''""", con)
+    # El diccionario oficial del dataset de facturacion tiene 13 campos; horalux.db dejo
+    # fuera CTARIFA (codigo del grupo de tarifas). Sin esa columna, las filas que comparten
+    # (sistema, periodo, tarifa, uso) son indistinguibles entre si: solo el 5.7% tenia clave
+    # unica. Se colapsan sumando suministros y reponderando el consumo medio, que es lo que
+    # cualquier agregacion habria hecho de todos modos. Verificado en el experimento 09:
+    # los totales no cambian y el modelo tampoco (0.8154 en ambos casos).
     cons = pd.read_sql(f"""
         SELECT electrical_system_code AS sis, year_month AS ym,
                tariff_code AS tarifa, consumption_type AS tipo,
-               customer_count AS clientes, average_kwh_per_customer AS kwh_cli
+               SUM(COALESCE(customer_count, 0)) AS clientes,
+               SUM(COALESCE(customer_count, 0) * COALESCE(average_kwh_per_customer, 0)) AS energia
         FROM consumption_records
         WHERE year_month <= {CUT}12 AND electrical_system_code IS NOT NULL
-          AND electrical_system_code <> ''""", con)
+          AND electrical_system_code <> ''
+        GROUP BY 1, 2, 3, 4""", con)
+    cons["kwh_cli"] = cons.energia / cons.clientes.replace(0, np.nan)
     con.close()
 
     ocultos = set(json.loads(SEL.read_text(encoding="utf-8"))["sistemas_ocultos"])
@@ -107,7 +116,7 @@ def main():
 
     def comun(d):
         return pd.DataFrame({
-            "system_id": d.sis.map(M_sis), "company_id": d.emp.map(M_emp),
+            "zone_id": d.sis.map(M_sis), "company_id": d.emp.map(M_emp),
             "t": d.ym.map(M_t), "month": d.mes_real.map(rot)})
 
     # --- train: historia <=2023 menos la de los sistemas ocultos ---
@@ -116,7 +125,7 @@ def main():
         target=tr_src.saidi.values, freq=tr_src.saifi.values,
         target_a=tr_src[orden[0]].values, target_b=tr_src[orden[1]].values,
         target_c=tr_src[orden[2]].values)
-    train = train.sort_values(["system_id", "t"]).reset_index(drop=True)
+    train = train.sort_values(["zone_id", "t"]).reset_index(drop=True)
     train.to_csv(OUT / "datos-publicos/train.csv", index=False, float_format="%.4f")
 
     # --- test / solution / sample_submission ---
@@ -132,20 +141,20 @@ def main():
     sol.to_csv(OUT / "privado/solution.csv", index=False, float_format="%.4f")
     sol[["id"]].assign(target=0.0).to_csv(OUT / "datos-publicos/sample_submission.csv", index=False)
 
-    # --- auxiliares crudas: la agregacion es parte del ejercicio ---
+    # --- auxiliares sin agregar a nivel zona: subirlas es parte del ejercicio ---
     pd.DataFrame({
-        "system_id": subs.sis.map(M_sis), "capacity": subs.cap,
+        "zone_id": subs.sis.map(M_sis), "capacity": subs.cap,
         "demand_sp": subs.d_sp, "demand_ap": subs.d_ap,
         "voltage_class": subs.tension.map(M_tens), "ownership": subs.prop.map(M_prop),
         "x": subs.x.round(3), "y": subs.y.round(3),
-    }).sort_values("system_id").to_csv(OUT / "datos-publicos/substations.csv", index=False,
+    }).sort_values("zone_id").to_csv(OUT / "datos-publicos/substations.csv", index=False,
                                        float_format="%.6g")
 
     pd.DataFrame({
-        "system_id": cons.sis.map(M_sis), "t": cons.ym.map(M_t),
+        "zone_id": cons.sis.map(M_sis), "t": cons.ym.map(M_t),
         "tariff": cons.tarifa.astype(str).map(M_tar), "segment": cons.tipo.map(M_tipo),
-        "customers": cons.clientes, "kwh_per_customer": cons.kwh_cli,
-    }).sort_values(["system_id", "t"]).to_csv(OUT / "datos-publicos/consumption.csv", index=False,
+        "customers": cons.clientes, "kwh_per_customer": cons.kwh_cli.round(2),
+    }).sort_values(["zone_id", "t"]).to_csv(OUT / "datos-publicos/consumption.csv", index=False,
                                               float_format="%.6g")
 
     # --- llave privada ---
@@ -162,17 +171,17 @@ def main():
         "map_tension": M_tens, "map_tarifa": M_tar, "map_segmento": M_tipo,
     }, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    print(f"train.csv             {len(train):>7,} filas  ({train.system_id.nunique()} sistemas)")
-    print(f"test.csv              {len(test):>7,} filas  ({test.system_id.nunique()} sistemas)")
+    print(f"train.csv             {len(train):>7,} filas  ({train.zone_id.nunique()} sistemas)")
+    print(f"test.csv              {len(test):>7,} filas  ({test.zone_id.nunique()} sistemas)")
     print(f"substations.csv       {len(subs):>7,} filas")
     print(f"consumption.csv       {len(cons):>7,} filas")
     print(f"solution.csv          {len(sol):>7,} filas  "
           f"({(usage == 'Public').sum()} Public / {(usage == 'Private').sum()} Private)")
-    frios = set(test.system_id) - set(train.system_id)
+    frios = set(test.zone_id) - set(train.zone_id)
     print(f"\nsistemas ocultos a proposito: {len(ocultos)}  |  "
           f"sin historia en train: {len(frios)} sistemas, "
-          f"{test.system_id.isin(frios).sum()} filas de test "
-          f"({test.system_id.isin(frios).mean():.1%})")
+          f"{test.zone_id.isin(frios).sum()} filas de test "
+          f"({test.zone_id.isin(frios).mean():.1%})")
     print(f"salida: {OUT}")
 
 

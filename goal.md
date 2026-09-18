@@ -127,7 +127,7 @@ de existir.
 |---|---|---|
 | `train.csv` | Panel histórico de interrupciones hasta 2023 | ~48,000 |
 | `substations.csv` | Subestaciones: capacidad, tensiones, ubicación relativa | ~135,000 |
-| `consumption.csv` | Clientes y consumo por sistema/tarifa/mes, hasta 2023 | ~755,000 |
+| `consumption.csv` | Consumo por sistema/periodo/tarifa/segmento, hasta 2023 | 125,994 |
 | `test.csv` | Pares (sistema, mes) de 2024 a predecir | 2,715 |
 | `sample_submission.csv` | Formato de entrega | 2,715 |
 

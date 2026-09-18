@@ -1,4 +1,4 @@
-system_id,company_id,t,month,target,freq,target_a,target_b,target_c
+zone_id,company_id,t,month,target,freq,target_a,target_b,target_c
 SYS_001,EMP_24,111,6,0.0000,0.0000,0.0000,0.0000,0.0000
 SYS_001,EMP_24,113,8,2.1406,1.2618,1.4572,0.6833,0.0000
 SYS_001,EMP_24,114,9,10.3580,0.9992,0.0000,10.3580,0.0000
