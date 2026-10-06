@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>ENIGMA Reporte de Cierre</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 14mm 15mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0; background: #fff; color: #15150f;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 9.7pt; line-height: 1.52; font-feature-settings: "kern" 1;
+}
+h1 { font-size: 21pt; line-height: 1.12; margin: 0 0 6px; letter-spacing: -0.4px; font-weight: 650; }
+h2 { font-size: 12.4pt; margin: 20px 0 7px; font-weight: 650; letter-spacing: -0.15px;
+     break-after: avoid; page-break-after: avoid; }
+h2 .num { color: #eb6834; font-family: Consolas, monospace; font-size: 10.5pt;
+          margin-right: 7px; font-weight: 700; }
+h3 { font-size: 10.2pt; margin: 14px 0 4px; font-weight: 650; break-after: avoid; }
+p { margin: 0 0 8px; }
+a { color: #2a78d6; text-decoration: none; border-bottom: 0.5px solid #b9d2f2; }
+strong { font-weight: 650; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 0.92em; }
+code { background: #f6f5f1; padding: 0.5px 3px; border-radius: 3px; }
+
+.masthead { border-top: 3px solid #15150f; padding-top: 11px; margin-bottom: 16px; }
+.kicker { font-size: 8pt; letter-spacing: 1.5px; text-transform: uppercase;
+          color: #eb6834; font-weight: 700; margin-bottom: 9px; }
+.sub { font-size: 11pt; color: #52514e; margin: 0 0 11px; line-height: 1.4; }
+.meta { font-size: 8pt; color: #8a8982; font-family: Consolas, monospace;
+        border-top: 1px solid #dcdbd5; padding-top: 7px; }
+
+.lede { font-size: 10.4pt; line-height: 1.5; }
+.lede p { margin-bottom: 9px; }
+
+table { width: 100%; border-collapse: collapse; margin: 9px 0 11px; font-size: 8.9pt;
+        break-inside: avoid; page-break-inside: avoid; }
+th { text-align: left; font-weight: 650; font-size: 7.8pt; letter-spacing: 0.4px;
+     text-transform: uppercase; color: #8a8982; border-bottom: 1px solid #15150f;
+     padding: 0 7px 4px 0; }
+td { padding: 4.5px 7px 4.5px 0; border-bottom: 0.5px solid #dcdbd5; vertical-align: baseline; }
+td.n, th.n { text-align: right; font-family: Consolas, monospace; white-space: nowrap; }
+tr.hl td { background: #fdf4ef; font-weight: 600; }
+tr.hl td:first-child { box-shadow: inset 3px 0 0 #eb6834; padding-left: 7px; }
+table caption { caption-side: bottom; text-align: left; font-size: 7.8pt; color: #8a8982;
+                padding-top: 5px; line-height: 1.4; }
+
+figure { margin: 11px 0 13px; break-inside: avoid; page-break-inside: avoid; }
+figcaption { font-size: 7.9pt; color: #8a8982; line-height: 1.45; margin-top: 5px; }
+figcaption b { color: #52514e; font-weight: 650; }
+
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.callout { border-left: 3px solid #eb6834; background: #f6f5f1; padding: 9px 12px;
+           margin: 11px 0; break-inside: avoid; font-size: 9.4pt; }
+.callout .ttl { font-weight: 650; display: block; margin-bottom: 2px; }
+.rule { border: 0; border-top: 1px solid #dcdbd5; margin: 16px 0 0; }
+ul { margin: 0 0 9px; padding-left: 17px; }
+li { margin-bottom: 3.5px; }
+.kv { font-size: 8.9pt; }
+.kv td:first-child { color: #52514e; width: 37%; }
+.small { font-size: 8.4pt; color: #52514e; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 12px 0 14px;
+         break-inside: avoid; }
+.stat { border-top: 2px solid #15150f; padding-top: 6px; }
+.stat .v { font-family: Consolas, monospace; font-size: 15pt; font-weight: 700;
+           line-height: 1.05; letter-spacing: -0.6px; }
+.stat .l { font-size: 7.6pt; color: #8a8982; line-height: 1.3; margin-top: 3px; }
+.sig { margin-top: 18px; padding-top: 10px; border-top: 1px solid #dcdbd5;
+       font-size: 8.6pt; color: #52514e; }
+pre { background: #f6f5f1; border-left: 3px solid #2a78d6; padding: 9px 11px; margin: 10px 0;
+      font-family: Consolas, "Courier New", monospace; font-size: 8.1pt; line-height: 1.45;
+      white-space: pre-wrap; break-inside: avoid; page-break-inside: avoid; color: #15150f; }
+pre .c { color: #8a8982; }
+pre b { color: #eb6834; font-weight: 700; }
+h2.brk { margin-top: 20px; }
+figure, table, .callout, .stats, ul { orphans: 3; widows: 3; }
+p { orphans: 2; widows: 2; }
+</style></head>
+<body>
+
+<header class="masthead">
+  <div class="kicker">Hack with DSC &middot; Reporte t&eacute;cnico de cierre</div>
+  <h1>ENIGMA: ML Challenge</h1>
+  <p class="sub">Lo que de verdad estuvieron prediciendo: 20 a&ntilde;os de cortes de luz reales
+  del sistema el&eacute;ctrico peruano, publicados por el Estado.</p>
+  <div class="meta">5 de octubre de 2026 &middot; competencia individual, 19 sep &ndash; 3 oct &middot; 16 participantes con env&iacute;o v&aacute;lido &middot;
+  2,715 predicciones por env&iacute;o &middot; m&eacute;trica RMSLE &middot; leaderboard final privado (70% del test)</div>
+</header>
+
+<div class="lede">
+<p><strong>No era un dataset sint&eacute;tico, ni un juguete de clase, ni una versi&oacute;n recortada de algo
+de Kaggle.</strong> La columna <code>target</code> que estuvieron intentando predecir es el
+<strong>SAIDI mensual</strong> &mdash; <em>System Average Interruption Duration Index</em> &mdash; de cada
+sistema el&eacute;ctrico del Per&uacute;: las horas que un cliente promedio de esa zona estuvo sin
+electricidad durante ese mes. Es el indicador oficial con el que OSINERGMIN mide la calidad del
+servicio el&eacute;ctrico, impone multas y decide d&oacute;nde exigir inversi&oacute;n.</p>
+
+<p>Los datos los publica OSINERGMIN en la Plataforma Nacional de Datos Abiertos del Estado
+peruano, bajo licencia abierta ODC-BY. Son descargables por cualquiera, ahora mismo, en CSV.
+Durante dos semanas estuvieron trabajando sobre un problema real, con n&uacute;meros reales, de un
+pa&iacute;s real.</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="v">685.9</div><div class="l">horas sin luz en el peor
+    mes del hist&oacute;rico &mdash; 28 d&iacute;as completos</div></div>
+  <div class="stat"><div class="v">2.26</div><div class="l">horas al mes en la zona
+    t&iacute;pica (mediana de train)</div></div>
+  <div class="stat"><div class="v">11.7%</div><div class="l">de los meses-zona con
+    cero interrupciones</div></div>
+  <div class="stat"><div class="v">20</div><div class="l">a&ntilde;os de panel mensual, de
+    septiembre de 2004 a diciembre de 2024</div></div>
+</div>
+
+<h2><span class="num">1</span>De d&oacute;nde sali&oacute; cada archivo</h2>
+
+<p>Los cinco CSV de la competencia se construyeron desde tres datasets p&uacute;blicos de OSINERGMIN.
+Nada se simul&oacute; y <strong>el target no se toc&oacute;</strong>: cada hora de corte es la reportada por
+las empresas distribuidoras al regulador. Lo &uacute;nico que se transform&oacute; fue lo necesario para
+esconder el origen (abajo), y el consumo se agreg&oacute; por zona, periodo, tarifa y segmento.</p>
+
+<table>
+<thead><tr><th>Archivo que recibieron</th><th>Dataset p&uacute;blico de origen</th><th class="n">Filas recibidas</th></tr></thead>
+<tbody>
+<tr><td><code>train.csv</code> / <code>test.csv</code></td>
+    <td><a href="https://www.datosabiertos.gob.pe/dataset/indicadores-de-calidad-de-suministro-de-las-empresas-de-distribuci%C3%B3n-el%C3%A9ctrica-nivel">Indicadores de Calidad de Suministro (SAIDI, SAIFI)</a></td>
+    <td class="n">41,569 + 2,715</td></tr>
+<tr><td><code>consumption.csv</code></td>
+    <td><a href="https://www.datosabiertos.gob.pe/dataset/reporte-del-consumo-de-energ%C3%ADa-el%C3%A9ctrica-kwh-mes-organismo-supervisor-de-la-inversi%C3%B3n-en">Reporte del consumo de energ&iacute;a el&eacute;ctrica (kWh-mes)</a></td>
+    <td class="n">125,994</td></tr>
+<tr><td><code>substations.csv</code></td>
+    <td><a href="https://www.datosabiertos.gob.pe/dataset/subestaciones-de-distribuci%C3%B3n-de-energ%C3%ADa-el%C3%A9ctrica-organismo-supervisor-de-la-inversi%C3%B3n-en">Subestaciones de Distribuci&oacute;n de Energ&iacute;a El&eacute;ctrica</a></td>
+    <td class="n">135,154</td></tr>
+</tbody>
+<caption>Los tres bajo licencia Open Data Commons Attribution (ODC-BY). <code>consumption.csv</code> sale
+de 1,118,911 registros de origen, agregados. El portal responde
+HTTP 418 a <code>curl</code> y <code>wget</code>: hay que descargar desde el navegador.</caption>
+</table>
+
+<h3>Qu&eacute; se anonimiz&oacute;, y por qu&eacute;</h3>
+<p>Las respuestas del test estaban, literalmente, a una descarga de distancia. Con dos semanas,
+premio en juego y leaderboard p&uacute;blico, eso era el riesgo n&uacute;mero uno del reto. La defensa no fue
+t&eacute;cnica &mdash; no existe una perfecta &mdash; sino de <strong>costo</strong>: subir lo suficiente el precio
+de encontrar la fuente para que modelar saliera m&aacute;s barato que investigar.</p>
+<ul>
+<li><strong>Identificadores</strong> &rarr; <code>SYS_###</code> y <code>EMP_##</code>, con mapeo aleatorio.</li>
+<li><strong>Fechas</strong> &rarr; un &iacute;ndice entero <code>t</code>, sin a&ntilde;o de referencia: el train
+termina en <code>t=232</code> y el test ocupa de 233 a 244.</li>
+<li><strong>Mes calendario</strong> &rarr; rotado un desplazamiento fijo. <code>month=1</code> no era
+enero. La estacionalidad se conserva intacta, pero no se pod&iacute;a cruzar con un calendario externo.</li>
+<li><strong>Coordenadas</strong> &rarr; proyectadas a un plano local, rotadas y escaladas: la geometr&iacute;a
+relativa entre subestaciones sobrevive, la ubicaci&oacute;n real no.</li>
+<li><strong>Columnas delatoras</strong> (<code>source = OSINERGMIN_CSV</code>, nombres de sistemas y
+empresas, fechas absolutas, coordenadas UTM) &rarr; eliminadas. Tarifas, tensiones y segmentos
+&rarr; recodificados. SAIDI y SAIFI &rarr; renombrados a <code>target</code> y <code>freq</code>. Se
+verific&oacute; que los CSV publicados no contuvieran ninguno de los t&eacute;rminos que revelan el origen.</li>
+</ul>
+<p>&iquest;Aguant&oacute;? Lo que se puede afirmar es m&aacute;s modesto que un s&iacute;. Nadie subi&oacute; un score
+cercano a <span class="mono">0.00000</span>, que es lo que da pegar las respuestas tal cual. Pero
+quien encontrara la fuente no necesitaba pegarlas: le bastaba con usarlas como validaci&oacute;n
+perfecta, y eso no deja huella en el score. No hubo revisi&oacute;n de c&oacute;digo, as&iacute; que nadie puede
+certificarlo en ning&uacute;n sentido. Lo que s&iacute; se ve es que ning&uacute;n env&iacute;o se sale de lo que un modelo
+honesto alcanza: el mejor, <span class="mono">0.81764</span>, queda a 0.013 del modelo de referencia
+y por encima de 0.80, el umbral que se fij&oacute; antes de abrir como se&ntilde;al para auditar.</p>
+
+<h2 class="brk"><span class="num">2</span>El problema, en serio</h2>
+
+<p>El SAIDI se conoce <em>despu&eacute;s</em>. Cuando el reporte mensual llega al regulador, el apag&oacute;n ya
+ocurri&oacute;: la multa ya se gan&oacute; y la inversi&oacute;n en reforzar la red lleg&oacute; tarde. Un operador que sepa
+en diciembre qu&eacute; zonas van a sufrir el a&ntilde;o siguiente puede mover mantenimiento preventivo y
+presupuesto <em>antes</em> de que la red falle.</p>
+
+<h3>Qu&eacute; mide exactamente el n&uacute;mero</h3>
+
+<p>El diccionario oficial del dataset lo define como la <em>duraci&oacute;n de interrupci&oacute;n media por
+usuario</em>, en horas por usuario y por mes. Es un promedio ponderado por clientes afectados: 2 horas
+de SAIDI pueden ser un corte de 2 horas que dej&oacute; sin luz a toda la zona, o uno de 20 horas que
+afect&oacute; a uno de cada diez clientes. El n&uacute;mero no distingue entre las dos cosas. Su pareja es el
+<strong>SAIFI</strong>, la frecuencia: cu&aacute;ntas interrupciones sufri&oacute; en promedio cada usuario. Desde 2020,
+el mes-zona t&iacute;pico tiene alrededor de una interrupci&oacute;n por usuario (mediana 0.98), y cada corte dura
+en mediana unas 2.1 horas.</p>
+
+<p>El dato oficial, adem&aacute;s, separa el SAIDI por origen de la falla, y la suma de las tres partes da
+el total exacto en las 51,006 filas. En 2024, el 49% de las horas vino de la red de
+<strong>distribuci&oacute;n</strong> (la que llega a la calle), el 36% de <strong>transmisi&oacute;n</strong> (las l&iacute;neas
+de alta tensi&oacute;n que alimentan a la zona) y el 15% de <strong>generaci&oacute;n</strong>. Son tres problemas
+distintos: una falla de distribuci&oacute;n suele ser local, una de transmisi&oacute;n puede dejar sin luz a
+todo lo que esa l&iacute;nea alimenta, y sin generaci&oacute;n no hay energ&iacute;a que distribuir.</p>
+
+<h3>C&oacute;mo se ve el problema por dentro</h3>
+
+<ul>
+<li><strong>Unos pocos meses se llevan la mitad de las horas.</strong> El 10% de los meses-zona
+concentra el 50% de todas las horas sin luz del hist&oacute;rico; el 1% peor, el 17%.</li>
+<li><strong>Los extremos son otra cosa.</strong> El r&eacute;cord, 685.9 horas, es un mes de 2009 en el que
+todo el SAIDI vino de generaci&oacute;n: no fall&oacute; la red, faltaba la energ&iacute;a. Seis de los ocho peores
+meses del hist&oacute;rico vienen casi enteros de generaci&oacute;n, y cinco de ellos son del mismo sistema,
+en 2006 y 2009.</li>
+<li><strong>Las zonas son muy desiguales.</strong> En 2024 la zona mediana acumul&oacute; 34 horas sin luz en
+el a&ntilde;o. El 10% mejor, menos de 12; el 10% peor, m&aacute;s de 90. La peor, 1,180 horas: 49 d&iacute;as. Ese
+10% de zonas peores carg&oacute; con el 36% de todas las horas del pa&iacute;s.</li>
+<li><strong>Lo que persiste es la zona, no el mes.</strong> El orden de las zonas por horas anuales se
+repite de un a&ntilde;o a otro (correlaci&oacute;n de rangos entre 0.65 y 0.78 desde 2019), y el 71% de las
+zonas del 10% peor de 2023 sigui&oacute; en el 25% peor de 2024. Un mes suelto, en cambio, predice mal al
+siguiente: en escala logar&iacute;tmica, su correlaci&oacute;n con el mes que viene es 0.40, y con el mismo mes
+del a&ntilde;o siguiente, 0.34.</li>
+<li><strong>Hay estaci&oacute;n.</strong> Entre 2010 y 2024, la mediana del peor mes del calendario (2.80 h)
+casi duplica la del mejor (1.47 h).</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 652 128" width="100%" role="img" aria-label="Mediana mensual del SAIDI por a&ntilde;o, 2005 a 2024">
+<line x1="30" y1="76.5" x2="644" y2="76.5" stroke="#ececE6" stroke-width="1"/>
+<text x="25" y="79.5" font-size="7" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">1h</text>
+<line x1="30" y1="55.0" x2="644" y2="55.0" stroke="#ececE6" stroke-width="1"/>
+<text x="25" y="58.0" font-size="7" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">2h</text>
+<line x1="30" y1="33.5" x2="644" y2="33.5" stroke="#ececE6" stroke-width="1"/>
+<text x="25" y="36.5" font-size="7" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">3h</text>
+<line x1="30" y1="12.0" x2="644" y2="12.0" stroke="#ececE6" stroke-width="1"/>
+<text x="25" y="15.0" font-size="7" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">4h</text>
+<rect x="33.50" y="67.47" width="23.70" height="30.53" rx="2" fill="#2a78d6"/>
+<text x="45.4" y="109" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">2005</text>
+<rect x="64.20" y="55.00" width="23.70" height="43.00" rx="2" fill="#2a78d6"/>
+<rect x="94.90" y="42.53" width="23.70" height="55.47" rx="2" fill="#2a78d6"/>
+<rect x="125.60" y="38.02" width="23.70" height="59.98" rx="2" fill="#2a78d6"/>
+<rect x="156.30" y="33.93" width="23.70" height="64.07" rx="2" fill="#2a78d6"/>
+<rect x="187.00" y="28.34" width="23.70" height="69.66" rx="2" fill="#2a78d6"/>
+<text x="198.8" y="109" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">2010</text>
+<rect x="217.70" y="37.16" width="23.70" height="60.84" rx="2" fill="#2a78d6"/>
+<rect x="248.40" y="20.39" width="23.70" height="77.61" rx="2" fill="#2a78d6"/>
+<text x="260.2" y="16.4" font-size="7.6" fill="#52514e" text-anchor="middle" font-family="Consolas, monospace">3.61</text>
+<rect x="279.10" y="32.00" width="23.70" height="66.00" rx="2" fill="#2a78d6"/>
+<rect x="309.80" y="44.25" width="23.70" height="53.75" rx="2" fill="#2a78d6"/>
+<rect x="340.50" y="43.61" width="23.70" height="54.39" rx="2" fill="#2a78d6"/>
+<text x="352.4" y="109" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">2015</text>
+<rect x="371.20" y="42.53" width="23.70" height="55.47" rx="2" fill="#2a78d6"/>
+<rect x="401.90" y="52.64" width="23.70" height="45.36" rx="2" fill="#2a78d6"/>
+<rect x="432.60" y="53.28" width="23.70" height="44.72" rx="2" fill="#2a78d6"/>
+<rect x="463.30" y="57.79" width="23.70" height="40.21" rx="2" fill="#2a78d6"/>
+<rect x="494.00" y="66.83" width="23.70" height="31.18" rx="2" fill="#2a78d6"/>
+<text x="505.9" y="109" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">2020</text>
+<rect x="524.70" y="63.38" width="23.70" height="34.62" rx="2" fill="#2a78d6"/>
+<rect x="555.40" y="62.96" width="23.70" height="35.04" rx="2" fill="#2a78d6"/>
+<rect x="586.10" y="60.80" width="23.70" height="37.20" rx="2" fill="#2a78d6"/>
+<rect x="616.80" y="63.60" width="23.70" height="34.40" rx="2" fill="#eb6834"/>
+<text x="628.6" y="59.6" font-size="7.6" fill="#52514e" text-anchor="middle" font-family="Consolas, monospace">1.60</text>
+<text x="628.6" y="109" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">2024</text>
+<line x1="30" y1="98" x2="644" y2="98" stroke="#dcdbd5" stroke-width="1"/>
+<text x="30" y="122" font-size="7.4" fill="#8a8982" font-family="Segoe UI, system-ui, sans-serif">mediana mensual del SAIDI de todas las zonas, por a&ntilde;o &mdash; horas sin suministro por cliente</text>
+</svg>
+<figcaption><b>Veinte a&ntilde;os de calidad de servicio.</b> La mediana subi&oacute; hasta 3.61 horas en 2012 y
+desde entonces cay&oacute; a menos de la mitad: 1.60 en 2024. Parte del cambio es composici&oacute;n &mdash; el
+panel pas&oacute; de unas 165 zonas en 2005 a unas 230 &mdash;, pero la direcci&oacute;n de la &uacute;ltima d&eacute;cada es
+clara. La media no baj&oacute; tanto (de 7.9 h en 2009 a 4.4 h en 2024), porque la cola de meses
+catastr&oacute;ficos sigue ah&iacute;.</figcaption>
+</figure>
+
+<p>Esa es la raz&oacute;n del horizonte de 12 meses, que se siente inc&oacute;modo y lo es a prop&oacute;sito. Un
+pron&oacute;stico del mes siguiente no sirve para planificar, porque el mantenimiento y la inversi&oacute;n se
+deciden con meses de anticipaci&oacute;n. Y el horizonte largo cuesta menos de lo que parece: como el mes
+anterior apenas dice m&aacute;s que el mismo mes del a&ntilde;o anterior, lo predecible a un a&ntilde;o vista es casi
+lo mismo que a un mes, el <strong>nivel de la zona y su forma estacional</strong>. Los eventos sueltos
+&mdash;el transformador que se quema, la l&iacute;nea que cae&mdash; no los anticipa nadie. Para predecir
+diciembre de 2024, su dato m&aacute;s fresco ten&iacute;a doce meses de antig&uuml;edad, igual que lo tendr&iacute;a el
+planificador real.</p>
+
+<table class="kv">
+<tbody>
+<tr><td>Unidad de predicci&oacute;n</td><td>un par (zona de la red, mes de 2024)</td></tr>
+<tr><td>Corte temporal</td><td>entrenar con &le; 2023, predecir los 12 meses de 2024</td></tr>
+<tr><td>Filas de test</td><td>2,715 &mdash; 230 zonas &times; 12 meses, menos huecos del panel</td></tr>
+<tr><td>Empresas</td><td>23 distribuidoras; de 1 a 36 zonas cada una</td></tr>
+<tr><td>Filas de train</td><td>41,569, de septiembre de 2004 a diciembre de 2023</td></tr>
+<tr><td>Zonas sin historia en train</td><td>42 zonas &middot; 500 filas &middot; <strong>18.4% del test</strong></td></tr>
+<tr><td>M&eacute;trica</td><td>RMSLE (error cuadr&aacute;tico medio sobre logaritmos)</td></tr>
+<tr><td>Divisi&oacute;n del leaderboard</td><td>30% p&uacute;blico durante la competencia, 70% privado al cierre</td></tr>
+</tbody>
+</table>
+
+<div class="callout"><span class="ttl">Las 42 zonas sin pasado no fueron un accidente.</span>
+Siete aparecen de forma natural: sistemas el&eacute;ctricos que figuran por primera vez en el
+reporte de 2024 y no tienen ni un mes de hist&oacute;rico. A esas se les sumaron 35 escondidas a prop&oacute;sito, con una selecci&oacute;n
+estratificada para que fueran representativas y no un sorteo afortunado. Se verific&oacute; que las 42
+tuvieran al menos una tabla auxiliar &mdash; ninguna qued&oacute; fuera de <code>substations.csv</code> y de
+<code>consumption.csv</code> a la vez &mdash; para que ninguna fuera impredecible por construcci&oacute;n.</div>
+
+<h2 class="brk"><span class="num">3</span>Lo que pas&oacute; en el leaderboard</h2>
+
+<p>Cuatro referencias, puntuadas contra el mismo <code>solution.csv</code> que usa Kaggle: predecir
+una constante, la mediana global (<span class="mono">0.9148</span> en privado); el notebook de
+arranque, que predice la mediana de los &uacute;ltimos tres a&ntilde;os de cada zona (<span class="mono">0.8780</span>);
+un baseline fuerte sin modelo, <code>exp</code> de la media de <code>log1p</code> en esos mismos tres
+a&ntilde;os (<span class="mono">0.8454</span>); y el GBM del organizador, descrito al final
+(<span class="mono">0.8308</span>).</p>
+
+<figure>
+<svg viewBox="0 0 652 336" width="100%" role="img" aria-label="Dot plot de los 16 scores finales, anonimizados, contra cuatro referencias">
+<rect x="69.4" y="73.5" width="17.5" height="108.5" fill="#f6f5f1"/>
+<line x1="90.7" y1="13.0" x2="90.7" y2="306" stroke="#8a8982" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="94.7" y="11.0" font-size="8" fill="#52514e" font-family="Segoe UI, system-ui, sans-serif">GBM sobre log1p — referencia del organizador <tspan fill="#8a8982" font-family="Consolas, monospace" font-size="7.4">0.8308</tspan></text>
+<line x1="134.4" y1="24.5" x2="134.4" y2="306" stroke="#8a8982" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="138.4" y="22.5" font-size="8" fill="#52514e" font-family="Segoe UI, system-ui, sans-serif">baseline fuerte: exp(media de log) <tspan fill="#8a8982" font-family="Consolas, monospace" font-size="7.4">0.8454</tspan></text>
+<line x1="231.9" y1="36.0" x2="231.9" y2="306" stroke="#8a8982" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="235.9" y="34.0" font-size="8" fill="#52514e" font-family="Segoe UI, system-ui, sans-serif">notebook de arranque <tspan fill="#8a8982" font-family="Consolas, monospace" font-size="7.4">0.8780</tspan></text>
+<line x1="342.0" y1="47.5" x2="342.0" y2="306" stroke="#8a8982" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="346.0" y="45.5" font-size="8" fill="#52514e" font-family="Segoe UI, system-ui, sans-serif">predecir una constante <tspan fill="#8a8982" font-family="Consolas, monospace" font-size="7.4">0.9148</tspan></text>
+<line x1="30" y1="65.8" x2="576" y2="65.8" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="68.8" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">1</text>
+<circle cx="51.4" cy="65.8" r="5.5" fill="#ffffff"/>
+<circle cx="51.4" cy="65.8" r="4.5" fill="#eb6834"/>
+<text x="60.4" y="68.8" font-size="8.4" fill="#15150f" font-weight="600" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.81764</text>
+<line x1="30" y1="81.2" x2="576" y2="81.2" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="84.2" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">2</text>
+<circle cx="72.4" cy="81.2" r="5.5" fill="#ffffff"/>
+<circle cx="72.4" cy="81.2" r="4.5" fill="#2a78d6"/>
+<text x="81.4" y="84.2" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.82468</text>
+<line x1="30" y1="96.8" x2="576" y2="96.8" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="99.8" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">3</text>
+<circle cx="73.4" cy="96.8" r="5.5" fill="#ffffff"/>
+<circle cx="73.4" cy="96.8" r="4.5" fill="#2a78d6"/>
+<text x="82.4" y="99.8" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.82500</text>
+<line x1="30" y1="112.2" x2="576" y2="112.2" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="115.2" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">4</text>
+<circle cx="74.8" cy="112.2" r="5.5" fill="#ffffff"/>
+<circle cx="74.8" cy="112.2" r="4.5" fill="#2a78d6"/>
+<text x="83.8" y="115.2" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.82546</text>
+<line x1="30" y1="127.8" x2="576" y2="127.8" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="130.8" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">5</text>
+<circle cx="78.8" cy="127.8" r="5.5" fill="#ffffff"/>
+<circle cx="78.8" cy="127.8" r="4.5" fill="#2a78d6"/>
+<text x="87.8" y="130.8" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.82681</text>
+<line x1="30" y1="143.2" x2="576" y2="143.2" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="146.2" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">6</text>
+<circle cx="80.9" cy="143.2" r="5.5" fill="#ffffff"/>
+<circle cx="80.9" cy="143.2" r="4.5" fill="#2a78d6"/>
+<text x="89.9" y="146.2" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.82752</text>
+<line x1="30" y1="158.8" x2="576" y2="158.8" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="161.8" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">7</text>
+<circle cx="82.1" cy="158.8" r="5.5" fill="#ffffff"/>
+<circle cx="82.1" cy="158.8" r="4.5" fill="#2a78d6"/>
+<text x="91.1" y="161.8" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.82790</text>
+<line x1="30" y1="174.2" x2="576" y2="174.2" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="177.2" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">8</text>
+<circle cx="83.9" cy="174.2" r="5.5" fill="#ffffff"/>
+<circle cx="83.9" cy="174.2" r="4.5" fill="#2a78d6"/>
+<text x="92.9" y="177.2" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.82853</text>
+<line x1="30" y1="189.8" x2="576" y2="189.8" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="192.8" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">9</text>
+<circle cx="89.9" cy="189.8" r="5.5" fill="#ffffff"/>
+<circle cx="89.9" cy="189.8" r="4.5" fill="#2a78d6"/>
+<text x="98.9" y="192.8" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.83053</text>
+<line x1="30" y1="205.2" x2="576" y2="205.2" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="208.2" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">10</text>
+<circle cx="90.5" cy="205.2" r="5.5" fill="#ffffff"/>
+<circle cx="90.5" cy="205.2" r="4.5" fill="#2a78d6"/>
+<text x="99.5" y="208.2" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.83071</text>
+<line x1="30" y1="220.8" x2="576" y2="220.8" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="223.8" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">11</text>
+<circle cx="94.6" cy="220.8" r="5.5" fill="#ffffff"/>
+<circle cx="94.6" cy="220.8" r="4.5" fill="#2a78d6"/>
+<text x="103.6" y="223.8" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.83208</text>
+<line x1="30" y1="236.2" x2="576" y2="236.2" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="239.2" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">12</text>
+<circle cx="95.7" cy="236.2" r="5.5" fill="#ffffff"/>
+<circle cx="95.7" cy="236.2" r="4.5" fill="#2a78d6"/>
+<text x="104.7" y="239.2" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.83245</text>
+<line x1="30" y1="251.8" x2="576" y2="251.8" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="254.8" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">13</text>
+<circle cx="106.1" cy="251.8" r="5.5" fill="#ffffff"/>
+<circle cx="106.1" cy="251.8" r="4.5" fill="#2a78d6"/>
+<text x="115.1" y="254.8" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.83594</text>
+<line x1="30" y1="267.2" x2="576" y2="267.2" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="270.2" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">14</text>
+<circle cx="232.0" cy="267.2" r="5.5" fill="#ffffff"/>
+<circle cx="232.0" cy="267.2" r="4.5" fill="#2a78d6"/>
+<text x="241.0" y="270.2" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.87803</text>
+<line x1="30" y1="282.8" x2="576" y2="282.8" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="285.8" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">15</text>
+<circle cx="451.2" cy="282.8" r="5.5" fill="#ffffff"/>
+<circle cx="451.2" cy="282.8" r="4.5" fill="#2a78d6"/>
+<text x="460.2" y="285.8" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.95129</text>
+<line x1="30" y1="298.2" x2="576" y2="298.2" stroke="#ececE6" stroke-width="1"/>
+<text x="24" y="301.2" font-size="8" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">16</text>
+<circle cx="549.9" cy="298.2" r="5.5" fill="#ffffff"/>
+<circle cx="549.9" cy="298.2" r="4.5" fill="#2a78d6"/>
+<text x="558.9" y="301.2" font-size="8.4" fill="#52514e" font-weight="400" font-family="Consolas, monospace" stroke="#ffffff" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">0.98428</text>
+<line x1="30" y1="307" x2="576" y2="307" stroke="#dcdbd5" stroke-width="1"/>
+<line x1="58.4" y1="307" x2="58.4" y2="311" stroke="#dcdbd5" stroke-width="1"/>
+<text x="58.4" y="321" font-size="7.6" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0.82</text>
+<line x1="118.3" y1="307" x2="118.3" y2="311" stroke="#dcdbd5" stroke-width="1"/>
+<text x="118.3" y="321" font-size="7.6" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0.84</text>
+<line x1="178.1" y1="307" x2="178.1" y2="311" stroke="#dcdbd5" stroke-width="1"/>
+<text x="178.1" y="321" font-size="7.6" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0.86</text>
+<line x1="237.9" y1="307" x2="237.9" y2="311" stroke="#dcdbd5" stroke-width="1"/>
+<text x="237.9" y="321" font-size="7.6" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0.88</text>
+<line x1="297.8" y1="307" x2="297.8" y2="311" stroke="#dcdbd5" stroke-width="1"/>
+<text x="297.8" y="321" font-size="7.6" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0.90</text>
+<line x1="357.6" y1="307" x2="357.6" y2="311" stroke="#dcdbd5" stroke-width="1"/>
+<text x="357.6" y="321" font-size="7.6" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0.92</text>
+<line x1="417.4" y1="307" x2="417.4" y2="311" stroke="#dcdbd5" stroke-width="1"/>
+<text x="417.4" y="321" font-size="7.6" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0.94</text>
+<line x1="477.3" y1="307" x2="477.3" y2="311" stroke="#dcdbd5" stroke-width="1"/>
+<text x="477.3" y="321" font-size="7.6" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0.96</text>
+<line x1="537.1" y1="307" x2="537.1" y2="311" stroke="#dcdbd5" stroke-width="1"/>
+<text x="537.1" y="321" font-size="7.6" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0.98</text>
+<text x="30" y="333" font-size="7.8" fill="#8a8982" font-family="Segoe UI, system-ui, sans-serif">RMSLE en el leaderboard privado — menos es mejor</text>
+</svg>
+<figcaption><b>Los 16 env&iacute;os finales, anonimizados, contra las cuatro referencias.</b>
+En naranja el primer puesto. La franja sombreada marca un empate: del 2&ordm; al 8&ordm;, siete
+participantes dentro de 0.0039 de RMSLE, menos de dos sigmas del ruido entre modelos parecidos. Lo
+que el eje muestra como un orden, la estad&iacute;stica no lo puede confirmar. El 14&ordm; cae exactamente
+sobre la l&iacute;nea del notebook de arranque.</figcaption>
+</figure>
+
+<div class="stats">
+  <div class="stat"><div class="v">13/16</div><div class="l">superaron el notebook de arranque; el 14&ordm; lo iguala</div></div>
+  <div class="stat"><div class="v">13/16</div><div class="l">superaron el baseline fuerte sin modelo</div></div>
+  <div class="stat"><div class="v">8/16</div><div class="l">superaron el GBM de referencia del organizador</div></div>
+  <div class="stat"><div class="v">2/16</div><div class="l">quedaron por debajo de predecir una constante</div></div>
+</div>
+
+<p><strong>El ganador le gan&oacute; al organizador.</strong> El modelo de referencia que se us&oacute; para
+validar que el reto fuera resoluble marca 0.8308 en privado; el primer puesto marc&oacute;
+<strong>0.81764</strong>, y ocho participantes quedaron por debajo de esa referencia. El reto no ten&iacute;a
+techo conocido, y lo levantaron.</p>
+
+<h3>La parte inc&oacute;moda: buena parte del orden es ruido</h3>
+
+<p>Esto hay que decirlo con nombre propio, porque es la lecci&oacute;n estad&iacute;stica del evento. Se midi&oacute;
+por bootstrap (200 remuestreos con reemplazo del 70% privado) cu&aacute;nto ruido tiene la m&eacute;trica. Para
+comparar un modelo bueno contra un baseline, la &sigma; es 0.0049 y la ventaja de 0.015 es se&ntilde;al
+limpia: 3.1 de se&ntilde;al/ruido, gana en el 100% de los remuestreos. Pero <strong>para comparar dos
+participantes buenos entre s&iacute; el ruido relevante es otro y es m&aacute;s chico</strong>, porque sus
+predicciones est&aacute;n correlacionadas: la &sigma; de la <em>diferencia</em> entre dos GBM bien hechos con
+hiperpar&aacute;metros distintos es de 0.0013 a 0.0020. Entre enfoques muy distintos es mayor, as&iacute; que
+esa es la vara m&aacute;s fina posible.</p>
+
+<p>Consecuencia directa: <strong>dos participantes separados por menos de ~0.004 est&aacute;n
+empatados</strong> dentro de dos sigmas, incluso con esa vara. Los puestos 2 y 3 difieren en
+0.00032: eso no es una posici&oacute;n, es la semilla del random. Del 2&ordm; al 8&ordm; hay 0.0039 en
+total, as&iacute; que esos siete est&aacute;n empatados entre s&iacute;. Del 2&ordm; al 13&ordm; ning&uacute;n salto entre
+vecinos supera 0.0035: cada uno est&aacute; empatado con el de al lado, aunque el 2&ordm; y el 13&ordm;, a 0.011,
+s&iacute; se distinguen. La brecha m&aacute;s grande del grupo de arriba es la del 1&ordm; al 2&ordm;: 0.0070.</p>
+
+<p>No es un defecto del reto; es c&oacute;mo se ve un leaderboard honesto con 1,893 filas en el split
+privado. La conclusi&oacute;n &uacute;til no es &laquo;qued&eacute; 6&ordm; en vez de 3&ordm;&raquo;, es <strong>&laquo;entr&eacute; al pelot&oacute;n
+que resolvi&oacute; el problema&raquo;</strong>. Y para los dos env&iacute;os por encima de 0.9148, la secci&oacute;n siguiente
+explica la forma m&aacute;s com&uacute;n de terminar ah&iacute;.</p>
+
+<h2><span class="num">4</span>Lecci&oacute;n 1 &mdash; la m&eacute;trica no es la funci&oacute;n de p&eacute;rdida</h2>
+
+<p>El texto de la competencia dec&iacute;a, antes de cualquier consejo de modelado: <em>&laquo;grafica la
+distribuci&oacute;n de <code>train.target</code> y compara su media con su mediana. Lo que veas ah&iacute;
+deber&iacute;a cambiar tus siguientes decisiones&raquo;</em>. Esto es lo que hab&iacute;a que ver:</p>
+
+<figure>
+<div class="cols2">
+  <div><svg viewBox="0 0 310 150" width="100%" role="img" aria-label="target crudo — horas sin suministro al mes">
+<line x1="30" y1="67.0" x2="304" y2="67.0" stroke="#ececE6" stroke-width="1"/>
+<text x="25" y="70.0" font-size="7" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">7k</text>
+<line x1="30" y1="10.0" x2="304" y2="10.0" stroke="#ececE6" stroke-width="1"/>
+<text x="25" y="13.0" font-size="7" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">14k</text>
+<rect x="31.00" y="10.00" width="6.84" height="114.00" rx="2.0" fill="#2a78d6"/>
+<rect x="39.84" y="79.05" width="6.84" height="44.95" rx="2.0" fill="#2a78d6"/>
+<rect x="48.68" y="93.34" width="6.84" height="30.66" rx="2.0" fill="#2a78d6"/>
+<rect x="57.52" y="100.95" width="6.84" height="23.05" rx="2.0" fill="#2a78d6"/>
+<rect x="66.35" y="106.28" width="6.84" height="17.72" rx="2.0" fill="#2a78d6"/>
+<rect x="75.19" y="109.82" width="6.84" height="14.18" rx="2.0" fill="#2a78d6"/>
+<rect x="84.03" y="112.06" width="6.84" height="11.94" rx="2.0" fill="#2a78d6"/>
+<rect x="92.87" y="113.42" width="6.84" height="10.58" rx="2.0" fill="#2a78d6"/>
+<rect x="101.71" y="114.46" width="6.84" height="9.54" rx="2.0" fill="#2a78d6"/>
+<rect x="110.55" y="115.48" width="6.84" height="8.52" rx="2.0" fill="#2a78d6"/>
+<rect x="119.39" y="116.94" width="6.84" height="7.06" rx="2.0" fill="#2a78d6"/>
+<rect x="128.23" y="117.55" width="6.84" height="6.45" rx="2.0" fill="#2a78d6"/>
+<rect x="137.06" y="119.56" width="6.84" height="4.44" rx="2.0" fill="#2a78d6"/>
+<rect x="145.90" y="120.19" width="6.84" height="3.81" rx="2.0" fill="#2a78d6"/>
+<rect x="154.74" y="120.72" width="6.84" height="3.28" rx="2.0" fill="#2a78d6"/>
+<rect x="163.58" y="121.50" width="6.84" height="2.50" rx="2.0" fill="#2a78d6"/>
+<rect x="172.42" y="121.71" width="6.84" height="2.29" rx="2.0" fill="#2a78d6"/>
+<rect x="181.26" y="121.95" width="6.84" height="2.05" rx="2.0" fill="#2a78d6"/>
+<rect x="190.10" y="122.28" width="6.84" height="1.72" rx="2.0" fill="#2a78d6"/>
+<rect x="198.94" y="122.48" width="6.84" height="1.52" rx="2.0" fill="#2a78d6"/>
+<rect x="207.77" y="122.72" width="6.84" height="1.28" rx="2.0" fill="#2a78d6"/>
+<rect x="216.61" y="122.77" width="6.84" height="1.23" rx="2.0" fill="#2a78d6"/>
+<rect x="225.45" y="123.01" width="6.84" height="0.99" rx="2.0" fill="#2a78d6"/>
+<rect x="234.29" y="123.01" width="6.84" height="0.99" rx="2.0" fill="#2a78d6"/>
+<rect x="243.13" y="123.30" width="6.84" height="0.70" rx="2.0" fill="#2a78d6"/>
+<rect x="251.97" y="123.27" width="6.84" height="0.73" rx="2.0" fill="#2a78d6"/>
+<rect x="260.81" y="123.35" width="6.84" height="0.65" rx="2.0" fill="#2a78d6"/>
+<rect x="269.65" y="123.39" width="6.84" height="0.61" rx="2.0" fill="#2a78d6"/>
+<rect x="278.48" y="123.47" width="6.84" height="0.53" rx="2.0" fill="#2a78d6"/>
+<rect x="287.32" y="123.47" width="6.84" height="0.53" rx="2.0" fill="#2a78d6"/>
+<rect x="296.16" y="116.65" width="6.84" height="7.35" rx="2.0" fill="#2a78d6"/>
+<line x1="30" y1="124" x2="304" y2="124" stroke="#dcdbd5" stroke-width="1"/>
+<line x1="34.4" y1="124" x2="34.4" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="34.4" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0</text>
+<line x1="78.6" y1="124" x2="78.6" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="78.6" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">5</text>
+<line x1="122.8" y1="124" x2="122.8" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="122.8" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">10</text>
+<line x1="167.0" y1="124" x2="167.0" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="167.0" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">15</text>
+<line x1="211.2" y1="124" x2="211.2" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="211.2" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">20</text>
+<line x1="255.4" y1="124" x2="255.4" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="255.4" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">25</text>
+<line x1="299.6" y1="124" x2="299.6" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="299.6" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">30+</text>
+<text x="30" y="147" font-size="7.4" fill="#8a8982" font-family="Segoe UI, system-ui, sans-serif">target crudo — horas sin suministro al mes</text>
+</svg></div>
+  <div><svg viewBox="0 0 310 150" width="100%" role="img" aria-label="el mismo target en log1p — mismas 41,569 filas">
+<line x1="30" y1="67.0" x2="304" y2="67.0" stroke="#ececE6" stroke-width="1"/>
+<text x="25" y="70.0" font-size="7" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">4k</text>
+<line x1="30" y1="10.0" x2="304" y2="10.0" stroke="#ececE6" stroke-width="1"/>
+<text x="25" y="13.0" font-size="7" fill="#8a8982" text-anchor="end" font-family="Consolas, monospace">8k</text>
+<rect x="31.00" y="10.00" width="8.15" height="114.00" rx="2.0" fill="#2a78d6"/>
+<rect x="41.15" y="75.68" width="8.15" height="48.32" rx="2.0" fill="#2a78d6"/>
+<rect x="51.30" y="75.44" width="8.15" height="48.56" rx="2.0" fill="#2a78d6"/>
+<rect x="61.44" y="74.95" width="8.15" height="49.05" rx="2.0" fill="#2a78d6"/>
+<rect x="71.59" y="75.55" width="8.15" height="48.45" rx="2.0" fill="#2a78d6"/>
+<rect x="81.74" y="78.09" width="8.15" height="45.91" rx="2.0" fill="#2a78d6"/>
+<rect x="91.89" y="79.93" width="8.15" height="44.07" rx="2.0" fill="#2a78d6"/>
+<rect x="102.04" y="84.07" width="8.15" height="39.93" rx="2.0" fill="#2a78d6"/>
+<rect x="112.19" y="83.70" width="8.15" height="40.30" rx="2.0" fill="#2a78d6"/>
+<rect x="122.33" y="86.43" width="8.15" height="37.57" rx="2.0" fill="#2a78d6"/>
+<rect x="132.48" y="96.80" width="8.15" height="27.20" rx="2.0" fill="#2a78d6"/>
+<rect x="142.63" y="106.81" width="8.15" height="17.19" rx="2.0" fill="#2a78d6"/>
+<rect x="152.78" y="112.58" width="8.15" height="11.42" rx="2.0" fill="#2a78d6"/>
+<rect x="162.93" y="116.91" width="8.15" height="7.09" rx="2.0" fill="#2a78d6"/>
+<rect x="173.07" y="119.61" width="8.15" height="4.39" rx="2.0" fill="#2a78d6"/>
+<rect x="183.22" y="121.17" width="8.15" height="2.83" rx="2.0" fill="#2a78d6"/>
+<rect x="193.37" y="122.48" width="8.15" height="1.52" rx="2.0" fill="#2a78d6"/>
+<rect x="203.52" y="123.03" width="8.15" height="0.97" rx="2.0" fill="#2a78d6"/>
+<rect x="213.67" y="123.50" width="8.15" height="0.50" rx="2.0" fill="#2a78d6"/>
+<rect x="223.81" y="123.67" width="8.15" height="0.33" rx="2.0" fill="#2a78d6"/>
+<rect x="233.96" y="123.70" width="8.15" height="0.30" rx="2.0" fill="#2a78d6"/>
+<rect x="244.11" y="123.82" width="8.15" height="0.18" rx="2.0" fill="#2a78d6"/>
+<rect x="254.26" y="123.80" width="8.15" height="0.20" rx="2.0" fill="#2a78d6"/>
+<rect x="264.41" y="123.93" width="8.15" height="0.07" rx="2.0" fill="#2a78d6"/>
+<rect x="274.56" y="123.94" width="8.15" height="0.06" rx="2.0" fill="#2a78d6"/>
+<rect x="284.70" y="123.96" width="8.15" height="0.04" rx="2.0" fill="#2a78d6"/>
+<rect x="294.85" y="123.99" width="8.15" height="0.01" rx="2.0" fill="#2a78d6"/>
+<line x1="30" y1="124" x2="304" y2="124" stroke="#dcdbd5" stroke-width="1"/>
+<line x1="35.1" y1="124" x2="35.1" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="35.1" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">0</text>
+<line x1="75.7" y1="124" x2="75.7" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="75.7" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">1.7h</text>
+<line x1="116.3" y1="124" x2="116.3" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="116.3" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">6.4h</text>
+<line x1="156.9" y1="124" x2="156.9" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="156.9" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">19h</text>
+<line x1="197.4" y1="124" x2="197.4" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="197.4" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">54h</text>
+<line x1="238.0" y1="124" x2="238.0" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="238.0" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">147h</text>
+<line x1="278.6" y1="124" x2="278.6" y2="127" stroke="#dcdbd5" stroke-width="1"/>
+<text x="278.6" y="136" font-size="7" fill="#8a8982" text-anchor="middle" font-family="Consolas, monospace">402h</text>
+<text x="30" y="147" font-size="7.4" fill="#8a8982" font-family="Segoe UI, system-ui, sans-serif">el mismo target en log1p — mismas 41,569 filas</text>
+</svg></div>
+</div>
+<figcaption><b>Izquierda:</b> el target crudo. Media 5.59 h, mediana 2.26 h, m&aacute;ximo 685.9 h,
+percentil 99 en 45.2 h. La &uacute;ltima barra acumula todo lo que pasa de 30 horas.
+<b>Derecha:</b> el mismo vector en <code>log1p</code>, con el eje etiquetado en horas reales.
+Una cola imposible se convierte en algo casi manejable, con un pico aparte en el 11.7% de ceros.</figcaption>
+</figure>
+
+<p>Un GBM por defecto minimiza error cuadr&aacute;tico <strong>sobre la escala en que le das el
+target</strong>. Si le entregan el SAIDI crudo, el gradiente est&aacute; dominado por un pu&ntilde;ado de
+meses catastr&oacute;ficos: el modelo gasta toda su capacidad en acertarle a las 686 horas y abandona
+la zona t&iacute;pica &mdash;la mitad de las filas est&aacute; por debajo de 2.26 horas y el 99% por debajo de
+45&mdash;, que es donde vive el RMSLE. El resultado medido es brutal: <strong>0.9537, peor que
+predecir una constante</strong> (0.9193). Entrenar sobre el target crudo fue literalmente peor que no modelar.</p>
+
+<div class="callout"><span class="ttl">Y ac&aacute; est&aacute; el doble filo que hace la lecci&oacute;n inolvidable.</span>
+Ese mismo GBM crudo tiene <strong>el mejor RMSE de todo lo que se midi&oacute;</strong>: 10.78, contra
+11.05 del GBM sobre <code>log1p</code>, 11.13 del notebook y 11.42 de la constante. Y el peor RMSLE.
+Las dos m&eacute;tricas ordenan a los modelos al rev&eacute;s. No hab&iacute;a
+un modelo &laquo;mejor&raquo; en abstracto: hab&iacute;a un modelo mejor <em>para la m&eacute;trica del reto</em>. Si
+alguien valid&oacute; localmente con <code>mean_squared_error</code> por costumbre, su validaci&oacute;n le
+dijo que iba ganando mientras el leaderboard le dec&iacute;a lo contrario &mdash; y la validaci&oacute;n no estaba
+rota, estaba respondiendo otra pregunta.</div>
+
+<p>La regla que se llevan: <strong>la funci&oacute;n de p&eacute;rdida con la que entrenas tiene que ser la
+m&eacute;trica con la que te eval&uacute;an</strong>, o una transformaci&oacute;n mon&oacute;tona de ella. Para RMSLE, eso
+significa entrenar sobre <code>log1p(y)</code> y revertir con <code>expm1</code> al final. Son
+dos l&iacute;neas de c&oacute;digo y valen 0.12 de RMSLE: m&aacute;s de seis veces la distancia entre el 1&ordm; y
+el 13&ordm; del leaderboard (0.018).</p>
+
+<h2 class="brk"><span class="num">5</span>Lecci&oacute;n 2 &mdash; el 18% que no ten&iacute;a pasado</h2>
+
+<p>Las 42 zonas sin historia eran 500 de las 2,715 filas del test. Cualquier estrategia basada en
+&laquo;mira el pasado de esta zona&raquo; se queda muda ah&iacute;. El baseline fuerte, que en todo el test marca
+0.8456 y es el mejor enfoque sin modelo,
+<strong>sube a 0.8737 en las zonas fr&iacute;as</strong>, peor que predecir una constante global, que ah&iacute;
+marca 0.8660. Sin historia, la media hist&oacute;rica no existe y el respaldo global no sabe nada de la
+zona.</p>
+
+<p>Ah&iacute; es donde <code>substations.csv</code> y <code>consumption.csv</code> dejaban de ser
+decoraci&oacute;n. Son las dos &uacute;nicas fuentes de informaci&oacute;n sobre una zona que nunca apareci&oacute; en
+<code>train.csv</code>: cu&aacute;ntas subestaciones tiene, de qu&eacute; capacidad, c&oacute;mo est&aacute;n distribuidas en
+el espacio, cu&aacute;ntos clientes y cu&aacute;nto consumo. Con eso se puede estimar por analog&iacute;a &mdash; &laquo;esta zona
+se parece a aquellas, que sufren tanto&raquo; &mdash; que es lo &uacute;nico disponible cuando no hay serie temporal
+que extrapolar. El mismo GBM <em>sin</em> las tablas auxiliares marca 0.8796 en las zonas fr&iacute;as:
+tampoco le gana a la constante. Con ellas baja a <strong>0.857</strong>. Con solo 500 filas el n&uacute;mero
+es ruidoso (promediando 10 semillas en vez de 3 sale 0.850), pero el orden no cambia.</p>
+
+<p>Medido en todo el test, las auxiliares valen 0.009 de RMSLE (0.8413 &rarr; 0.8325), y
+<strong>la mitad de esa mejora sale del 18% de filas sin historia</strong>: por fila, ah&iacute; valen m&aacute;s
+de cuatro veces lo que valen en una zona con pasado. Quien trat&oacute; las tablas auxiliares como
+opcionales no perdi&oacute; mucho donde hab&iacute;a historia; perdi&oacute; justo donde no hab&iacute;a otra cosa.</p>
+
+<h2 class="brk"><span class="num">6</span>Lo que no vieron: 756 MB para 11 MB de CSV</h2>
+
+<p>Los cinco CSV limpios que recibieron salieron de una base SQLite de <strong>756 MB con 8
+tablas y 2.2 millones de registros nominales</strong>. Esto es lo que hab&iacute;a dentro:</p>
+
+<table>
+<thead><tr><th>Tabla</th><th class="n">Filas</th><th>Veredicto</th></tr></thead>
+<tbody>
+<tr class="hl"><td><code>interruption_records</code></td><td class="n">51,006</td><td>El coraz&oacute;n del reto. Panel casi perfecto, 2004&ndash;2025, sin un solo nulo</td></tr>
+<tr><td><code>substation_records</code></td><td class="n">135,154</td><td>Usable, con dos columnas 100% nulas</td></tr>
+<tr><td><code>consumption_records</code></td><td class="n">1,118,911</td><td>Usable a medias: cuatro columnas 100% nulas</td></tr>
+<tr><td><code>coes_data_records</code></td><td class="n">942,564</td><td><strong>Inutilizable.</strong> Escombros de un parseo fallido: el 42% de los registros y casi la mitad de los 756 MB. El campo con los datos est&aacute; vac&iacute;o en las 942,564 filas</td></tr>
+<tr><td><code>coes_interruption_events</code></td><td class="n">2,041</td><td>Buena calidad, inservible: muy chica y desalineada temporalmente (2014&ndash;2017)</td></tr>
+<tr><td><code>grid_load_records</code></td><td class="n">0</td><td>Vac&iacute;a</td></tr>
+<tr><td><code>minem_statistics</code></td><td class="n">0</td><td>Vac&iacute;a</td></tr>
+<tr><td><code>dataset_metadata</code></td><td class="n">0</td><td>Vac&iacute;a</td></tr>
+</tbody>
+<caption>Tres tablas vac&iacute;as pese a estar declaradas en el esquema, y una tabla rota ocupando
+casi la mitad del archivo.</caption>
+</table>
+
+<p>De 756 MB, lo aprovechable cab&iacute;a en <strong>unos 11 MB de CSV</strong>: los cinco que
+recibieron. Es el trabajo que en un reto de dos semanas no les pod&iacute;amos pedir, pero que en un
+proyecto real es la mitad del proyecto: auditar tabla por tabla, contar nulos columna por columna, y
+aceptar que casi la mitad de lo que descargaste no es data. El atajo m&aacute;s caro de este reto habr&iacute;a sido asumir que un archivo
+grande contiene informaci&oacute;n grande.</p>
+
+<h2><span class="num">7</span>Si quieren seguir jugando con esto</h2>
+
+<p>Los tres datasets est&aacute;n en los enlaces de la secci&oacute;n 1 y se pueden descargar sin registro. Con
+la fuente real en la mano se abren cosas que el reto anonimizado cerraba a prop&oacute;sito:</p>
+
+<ul>
+<li><strong>Los meses vuelven a ser meses.</strong> Con el calendario real se pueden cruzar
+temporada de lluvias, fen&oacute;meno de El Ni&ntilde;o y datos de SENAMHI. Una pista: marzo de 2017, el mes
+del Ni&ntilde;o Costero, est&aacute; entre los ocho peores del hist&oacute;rico. Cu&aacute;nto del SAIDI es clima es una
+pregunta abierta, y el reto les quit&oacute; esa variable de las manos.</li>
+<li><strong>Las zonas vuelven a ser lugares.</strong> Con lat/lon reales entran altitud, densidad
+poblacional del INEI, ruralidad, y vecindad geogr&aacute;fica real entre sistemas &mdash; que es exactamente
+lo que hac&iacute;a falta para las 42 zonas sin pasado.</li>
+<li><strong>Las columnas recuperan su nombre.</strong> <code>freq</code> era el SAIFI, la
+<em>frecuencia</em> oficial de interrupciones, y <code>target_a</code>, <code>target_b</code> y
+<code>target_c</code> eran el SAIDI desglosado por origen de la falla: distribuci&oacute;n, transmisi&oacute;n y
+generaci&oacute;n. SAIDI &divide; SAIFI es la duraci&oacute;n promedio por corte, que separa &laquo;muchos cortes
+cortos&raquo; de &laquo;un corte largu&iacute;simo&raquo;: dos problemas de red distintos, con soluciones distintas.</li>
+<li><strong>Y hay datos hasta febrero de 2025.</strong> El reto cort&oacute; en 2024 para tener respuestas
+que reservar. Ustedes ya no tienen esa restricci&oacute;n.</li>
+</ul>
+
+<p>Si alguien construye algo con esto &mdash;un dashboard de calidad de suministro, un modelo de
+priorizaci&oacute;n de mantenimiento, un an&aacute;lisis de inequidad territorial en el acceso a electricidad&mdash;
+comp&aacute;rtanlo en el grupo. Es un problema p&uacute;blico con data p&uacute;blica y nadie lo tiene resuelto.</p>
+
+<h2 style="break-before: page; page-break-before: always; margin-top: 0"><span class="num">8</span>El modelo de referencia, completo</h2>
+
+<p>Para cerrar, la receta exacta del 0.8308, la que ocho participantes superaron. No tiene ning&uacute;n
+truco: son 59 features, un <code>HistGradientBoostingRegressor</code> de scikit-learn con
+par&aacute;metros casi por defecto, y la transformaci&oacute;n logar&iacute;tmica.</p>
+
+<pre><span class="c"># 1 &middot; Features: estad&iacute;sticos de la historia de cada zona hasta un a&ntilde;o de corte.
+#     media, mediana, std, p90, m&aacute;x, % de ceros, media de log1p, n de observaciones,
+#     SAIFI medio, y qu&eacute; fracci&oacute;n del SAIDI viene de transmisi&oacute;n vs distribuci&oacute;n
+#     (son reg&iacute;menes de falla distintos y persistentes). En tres ventanas: todo, 3 a&ntilde;os
+#     y el &uacute;ltimo a&ntilde;o. + media log por mes del a&ntilde;o, por zona&times;mes y por empresa, + tendencia.
+# 2 &middot; + el mes, + 13 columnas de substations.csv (n de subestaciones, potencia instalada,
+#     media y m&aacute;x, demanda m&aacute;xima, centroide x/y y su dispersi&oacute;n, n de tensiones&hellip;)
+#     + 7 de consumption.csv (clientes, kWh, share residencial/industrial, y los ratios
+#     por cliente: potencia/cliente, kWh/cliente). Total: 59 features.
+# 3 &middot; Train: 11 cortes anuales (features hasta 2012 &rarr; target 2013, &hellip;, 2022 &rarr; 2023).
+#     Test: features hasta 2023 &rarr; 2024. Ning&uacute;n lag corto, en ning&uacute;n lado.
+
+from sklearn.ensemble import HistGradientBoostingRegressor
+import numpy as np
+
+m = HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, min_samples_leaf=40,
+                                  l2_regularization=1.0, random_state=seed)
+<b>m.fit(X_tr, np.log1p(y_tr))</b>                           <span class="c"># entrenar en escala log</span>
+<b>pred = np.clip(np.expm1(m.predict(X_te)), 0, None)</b>    <span class="c"># volver, sin negativos</span>
+
+<span class="c"># Promediado sobre 3 semillas  &rarr;  RMSLE 0.8308 en el split privado.</span></pre>
+
+<p>Las dos l&iacute;neas resaltadas son la diferencia entre 0.8308 y 0.9548. Todo lo dem&aacute;s &mdash;las 59
+features, las tablas auxiliares, el <em>ensembling</em> de semillas&mdash; vale menos que eso.</p>
+
+<hr class="rule">
+<div class="sig">
+<p><strong>Gracias por competir.</strong> Diecis&eacute;is participantes subieron un env&iacute;o v&aacute;lido; trece
+superaron el notebook de arranque y ocho superaron el modelo con el que validamos que el reto
+tuviera soluci&oacute;n. Para un reto de dos semanas, con una m&eacute;trica poco familiar, un horizonte de
+doce meses y un 18% de zonas sin historia, ese es un resultado del que se puede presumir.</p>
+<p class="small">Datos: OSINERGMIN, v&iacute;a la Plataforma Nacional de Datos Abiertos del Estado
+peruano (datosabiertos.gob.pe), licencia ODC-BY. Los indicadores se reproducen sin alteraci&oacute;n de
+sus valores num&eacute;ricos. Este reporte no est&aacute; afiliado a OSINERGMIN ni lo representa.
+El leaderboard se muestra anonimizado a prop&oacute;sito; el ranking con nombres est&aacute; publicado en
+Kaggle. Scores descargados de la API de Kaggle el 5 de octubre de 2026; las cifras de referencia se
+recalcularon al cierre desde los CSV publicados, contra el mismo <code>solution.csv</code>.</p>
+</div>
+
+</body></html>
